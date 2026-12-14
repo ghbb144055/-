@@ -3292,7 +3292,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             <div class="guide-section-head"><div class="guide-section-title"><span class="guide-number">01</span><h2>일정보기 사용법</h2><p>오늘 · 이번 주 · 한 주 달력 확인</p></div><button class="small-btn tutorial-start-btn" type="button" data-tutorial-start="scheduleScreen">튜토리얼</button></div>
             <h3>빠른 사용 순서</h3>
             <ol class="guide-steps">
-              <li>제목 옆 보기 아이콘으로 시간순 목록과 한 주 달력을 전환합니다. 목록에서는 <b>오늘</b> 또는 <b>이번 주</b>를 선택합니다.</li>
+              <li>제목 옆 보기 아이콘으로 시간순 목록과 한 주 달력을 전환합니다. 달력에서 <b>오늘</b>이나 보기 아이콘을 누르면 오늘 목록으로, <b>이번 주</b>를 누르면 이번 주 일정을 보여줍니다.</li>
               <li>목록이나 달력에서 레슨을 누르면 상세 정보와 회차별 관리 버튼을 엽니다.</li>
               <li>수정·취소·펑크·삭제 중 필요한 작업을 선택하고 확인 창에서 승인합니다.</li>
             </ol>
@@ -3300,7 +3300,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             <dl class="guide-list">
               <div><dt>오늘</dt><dd>오늘 날짜의 레슨만 시간순으로 봅니다.</dd></div>
               <div><dt>이번 주</dt><dd>이번 주 일요일부터 토요일까지 일정을 봅니다.</dd></div>
-              <div><dt>보기 옵션</dt><dd>제목 옆 아이콘으로 기존 시간순 목록과 현재 주의 7일 달력 보기를 번갈아 표시합니다.</dd></div>
+              <div><dt>보기 옵션</dt><dd>제목 옆 아이콘으로 기존 시간순 목록과 현재 주의 7일 달력 보기를 번갈아 표시합니다. 달력으로 바꾸면 이번 주가, 다시 누르면 오늘이 선택됩니다.</dd></div>
               <div><dt>일정 항목</dt><dd>누르면 레슨 상세 정보와 같은 묶음의 전체 회차를 확인합니다. 지난 일정도 다시 열어 관리할 수 있습니다.</dd></div>
               <div><dt>회차 수정</dt><dd>선택한 회차만 수정합니다. 전체 묶음 수정은 한 번에 모든 회차 정보를 편집합니다.</dd></div>
               <div><dt>취소·환불</dt><dd>취소할 회차와 환불액을 입력합니다. 기본 환불액은 배분된 금액을 기준으로 채워지며 수정할 수 있습니다.</dd></div>
@@ -3370,6 +3370,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               <li>회원 구분에 <b>정상가</b>를 저장하면 같은 유형·시간의 할인 금액과 할인율이 표시됩니다.</li>
               <li>조건을 고르면 레슨비를 계산합니다. 레슨비는 회당 가격 × 횟수입니다.</li>
               <li><b>+ 견적 추가</b>로 여러 조건을 합산합니다. 견적 묶음은 앱을 다시 열면 비워집니다.</li>
+              <li><b>레슨 입력</b>을 누르면 계산한 조건과 금액이 입력 시트로 옮겨집니다. 회원명과 날짜·시간을 채운 뒤 일정을 삽입합니다.</li>
             </ol>
           </article>
         <article class="guide-section" id="guide-members">
@@ -4472,10 +4473,9 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           if (Array.from(defaultDuration.options).some((option) => option.value === q.duration)) {
             defaultDuration.value = q.duration;
           }
-          const firstDate = selectedDate >= START && selectedDate <= END ? selectedDate : "";
           setSessionRows(q.count, Array.from({ length: q.count }, (_, i) => ({
             duration: q.duration,
-            date: i === 0 ? firstDate : "",
+            date: "",
           })));
           depositManuallyEdited = false;
           depositAutofilled = false;
@@ -6775,7 +6775,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           scheduleScreen: {
             title: "일정보기",
             steps: [
-              ["보기 옵션", "제목 옆 아이콘으로 목록과 한 주 달력을 전환합니다. 목록 보기에서는 오늘 또는 이번 주 범위를 선택합니다.", "#scheduleViewToggle"],
+              ["보기 옵션", "제목 옆 아이콘으로 목록과 한 주 달력을 전환합니다. 달력에서는 이번 주가 선택되며, 다시 누르거나 오늘을 누르면 오늘 목록으로 돌아갑니다.", "#scheduleViewToggle"],
               ["시간순 목록 또는 한 주 달력", "원하는 보기에서 레슨 항목을 눌러 상세 정보를 엽니다.", "#scheduleList .event-row, #scheduleList .schedule-week-day, #scheduleList .empty, #scheduleList"],
               ["회차별 관리", "묶음 안에서 회차 하나씩 수정·취소·환불·펑크·삭제할 수 있습니다.", "#scheduleList .event-row, #scheduleList .empty, #scheduleList"],
               ["전체 묶음 관리", "상세 화면의 묶음 수정·삭제는 함께 등록한 모든 회차에 적용됩니다. 확인 창에서 범위를 확인하세요.", "#scheduleList .event-row, #scheduleList .empty, #scheduleList"],
@@ -6821,6 +6821,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
               ["계산 결과", "최종 레슨비와 회당 가격을 확인합니다. 정상가가 있으면 할인가격도 보입니다.", "#quoteEmpty:not(.hidden), #qMetrics"],
               ["레슨가격 견적표", "같은 조건의 가격을 회원 구분별로 비교합니다.", "#quoteEmpty:not(.hidden), #qTable"],
               ["견적 묶음", "+ 견적 추가로 여러 조건을 합산합니다. 앱을 다시 열면 비워집니다.", "#quoteEmpty:not(.hidden), #qAdd"],
+              ["레슨 입력", "레슨 입력을 누르면 구분·유형·시간·횟수·금액이 입력 시트로 옮겨집니다. 회원명과 날짜·시간을 채운 뒤 일정을 삽입합니다.", "#quoteEmpty:not(.hidden), #qTransfer"],
             ],
           },
           membersScreen: {
@@ -7874,12 +7875,14 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         });
         $("#scheduleViewToggle").addEventListener("click", () => {
           scheduleCalendarView = !scheduleCalendarView;
+          scheduleViewMode = scheduleCalendarView ? "week" : "today";
           renderScheduleView();
         });
         $$("#scheduleModeToggle button").forEach((button) =>
           button.addEventListener("click", () => {
             scheduleViewMode = button.dataset.scheduleMode;
-            scheduleCalendarView = false;
+            // 한 주 달력에서 '이번 주'는 달력 유지, '오늘'은 오늘 목록으로
+            if (scheduleViewMode === "today") scheduleCalendarView = false;
             renderScheduleView();
           }),
         );
