@@ -245,6 +245,13 @@
         align-items: center;
         gap: 8px;
       }
+      .calendar-search-row {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
       .search-wrap {
         display: flex;
         align-items: center;
@@ -265,6 +272,57 @@
         border-radius: 10px;
         padding: 0 10px;
         outline: none;
+      }
+      .search-wrap.open .search-field {
+        width: min(245px, 38vw);
+      }
+      .search-wrap.open .search-field input {
+        width: 100%;
+        box-sizing: border-box;
+        padding-right: 34px;
+      }
+      .search-field {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-width: 0;
+      }
+      .search-clear {
+        position: absolute;
+        right: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--muted);
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .search-clear:hover {
+        background: var(--soft);
+        color: var(--ink);
+      }
+      .search-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        padding: 0;
+      }
+      .search-icon-btn svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
       }
       .search-nav {
         font-size: 11px;
@@ -1387,6 +1445,37 @@
         }
         .toolbar {
           gap: 5px;
+          flex-wrap: wrap;
+        }
+        .calendar-search-row {
+          width: 100%;
+        }
+        .calendar-search-row .search-wrap.open {
+          flex: 1;
+          min-width: 0;
+        }
+        .calendar-search-row .search-wrap.open .search-field {
+          width: auto;
+          flex: 1;
+          min-width: 0;
+        }
+        .calendar-search-row .search-wrap.open .search-field input {
+          width: 100%;
+          min-width: 0;
+          flex: 1;
+        }
+        .toolbar-right {
+          width: 100%;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+        }
+        .search-wrap.open {
+          flex: 1 1 100%;
+        }
+        .search-wrap.open input {
+          width: auto;
+          min-width: 0;
+          flex: 1;
         }
         .monthbar {
           gap: 5px;
@@ -2501,6 +2590,19 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
       <main>
         <section class="screen active" id="calendarScreen">
           <div class="card">
+            <div class="calendar-search-row">
+              <div class="search-wrap open" id="searchWrap">
+                <div class="search-field">
+                  <input id="searchInput" placeholder="회원·일정 검색" />
+                  <button class="search-clear hidden" id="clearCalendarSearch" type="button" aria-label="검색어 지우기" title="검색어 지우기">×</button>
+                </div>
+                <span class="search-nav" id="searchCount"></span>
+                <button class="small-btn hidden" id="searchNext">다음</button>
+              </div>
+              <button class="small-btn search-icon-btn" id="searchToggle" type="button" aria-label="검색 실행" title="검색 실행">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+              </button>
+            </div>
             <div class="toolbar">
               <div class="monthbar">
                 <button class="month-btn" id="prevMonth" aria-label="이전 달">
@@ -2511,22 +2613,6 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                 </button>
               </div>
               <div class="toolbar-right">
-                <div class="search-wrap" id="searchWrap">
-                  <input
-                    id="searchInput"
-                    placeholder="이름·전화번호·메모 검색"
-                  /><span class="search-nav" id="searchCount"></span
-                  ><button class="small-btn hidden" id="searchNext">
-                    다음
-                  </button>
-                </div>
-                <button
-                  class="small-btn"
-                  id="searchToggle"
-                  aria-label="검색 열기"
-                >
-                  ⌕ 검색
-                </button>
                 <button class="small-btn" id="pendingBtn">
                   미확정 일정 <span id="pendingCount">0</span>
                 </button>
@@ -2804,6 +2890,29 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               <h1>회원별 누적 요금</h1>
               <p>실제 입금액과 견적 참고액을 기준별로 집계합니다.</p></div>
           </div>
+          <div class="summary-search">
+            <input
+              id="summarySearch"
+              type="search"
+              autocomplete="off"
+              aria-label="누적요금 검색"
+              placeholder="회원명·구분·전화번호·레슨 내용 검색"
+            />
+            <button
+              class="small-btn hidden"
+              type="button"
+              id="clearSummarySearch"
+            >
+              지우기
+            </button>
+          </div>
+          <div
+            class="summary-search-status"
+            id="summarySearchStatus"
+            aria-live="polite"
+          >
+            회원명, 전화번호, 회원구분, 일정 내용, 비고와 금액을 띄어쓰기와 관계없이 검색합니다.
+          </div>
           <div class="summary member-stats">
             <div class="summary-card">
               <div class="summary-label">등록된 레슨</div>
@@ -2851,30 +2960,6 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               <button class="active" data-group="member">회원명</button
               ><button data-group="category">회원 구분</button>
             </div>
-          </div>
-          <div class="summary-search">
-            <input
-              id="summarySearch"
-              type="search"
-              autocomplete="off"
-              aria-label="누적요금 검색"
-              placeholder="회원명·구분·전화번호·레슨 내용 검색"
-            />
-            <button
-              class="small-btn hidden"
-              type="button"
-              id="clearSummarySearch"
-            >
-              지우기
-            </button>
-          </div>
-          <div
-            class="summary-search-status"
-            id="summarySearchStatus"
-            aria-live="polite"
-          >
-            회원명, 전화번호, 회원구분, 일정 내용, 비고와 금액을 검색할 수
-            있습니다.
           </div>
           <section class="package-results" id="packageResultsSection">
             <div class="package-results-head">
@@ -3243,6 +3328,11 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           </div>
           <button class="close-btn" id="closeMemberAdmin" aria-label="닫기">×</button>
         </div>
+        <div class="summary-search" style="margin-top: 14px">
+          <input id="adminSearch" type="search" autocomplete="off" aria-label="기준관리 검색" placeholder="회원·기록·견적 기준 검색" />
+          <button class="small-btn hidden" type="button" id="clearAdminSearch">지우기</button>
+        </div>
+        <div class="summary-search-status" id="adminSearchStatus" aria-live="polite"></div>
         <section style="margin-top: 16px">
           <div class="form-title"><h2>회원 구분 선택지</h2><span>기본 구분도 여기서 삭제 가능</span></div>
           <div class="member-list" id="categoryOptionsAdminList"></div>
@@ -4385,7 +4475,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             `${cancelled.length.toLocaleString("ko-KR")}회 · ${won(refund)}`;
           $("#summaryPaid").textContent = won(gross - refund);
           $("#summarySearchStatus").textContent = query
-            ? `검색 결과 ${filtered.length.toLocaleString("ko-KR")}회차만 요약에 반영 중 · 미진행은 오늘 이후 또는 날짜 미정인 확정 레슨입니다.`
+            ? `검색 결과 ${filtered.length.toLocaleString("ko-KR")}회차만 요약에 반영 중 · 띄어쓰기는 무시됩니다.`
             : `전체 ${filtered.length.toLocaleString("ko-KR")}회차 기준 · 미진행은 오늘 이후 또는 날짜 미정인 확정 레슨입니다.`;
           $("#clearSummarySearch").classList.toggle(
             "hidden",
@@ -4844,6 +4934,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         }
         function renderMemberAdmin() {
           const root = $("#memberAdminList"),
+            query = norm($("#adminSearch")?.value || ""),
             grouped = new Map();
           lessons.forEach((x) => {
             const name = String(x.name || "").trim();
@@ -4855,23 +4946,28 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             if (x.phone) member.phones.add(formatPhone(x.phone));
             if (categoryDisplay(x)) member.categories.add(categoryDisplay(x));
           });
-          const rows = [...grouped.values()].sort((a, b) => a.name.localeCompare(b.name, "ko"));
+          const rows = [...grouped.values()]
+            .filter((x) => !query || norm([x.name, ...x.phones, ...[...x.phones].map(digits), ...x.categories, x.count].join(" ")).includes(query))
+            .sort((a, b) => a.name.localeCompare(b.name, "ko"));
           root.innerHTML = rows.length
             ? rows.map((x) => `<div class="member-admin-row"><div class="member-admin-copy"><strong>${escapeHtml(x.name)}</strong><small>${escapeHtml([...x.phones].join(", ") || "회원 전화번호 없음")}<br>${escapeHtml([...x.categories].join(", ") || "회원 구분 없음")} · 레슨 ${x.count}회</small></div><div class="member-admin-actions"><button type="button" class="member-admin-edit" data-member-edit="${escapeAttr(x.key)}">이름 수정</button><button type="button" class="member-admin-delete" data-member-key="${escapeAttr(x.key)}">삭제</button></div></div>`).join("")
-            : '<div class="empty">저장된 회원정보가 없습니다.</div>';
+            : `<div class="empty">${query ? "검색 결과가 없습니다." : "저장된 회원정보가 없습니다."}</div>`;
         }
         function renderCategoryOptionsAdmin() {
-          const root = $("#categoryOptionsAdminList");
+          const root = $("#categoryOptionsAdminList"),
+            query = norm($("#adminSearch")?.value || "");
           if (!root) return;
-          root.innerHTML = categories.length
-            ? categories.map((label) => {
+          const visibleCategories = categories.filter((label) => !query || norm(label).includes(query));
+          root.innerHTML = visibleCategories.length
+            ? visibleCategories.map((label) => {
                 const count = lessons.filter((x) => norm(x.category) === norm(label)).length;
                 return `<div class="member-admin-row"><div class="member-admin-copy"><strong>${escapeHtml(label)}</strong><small>${count ? `연결된 레슨 기록 ${count}회 · 기록은 선택지 삭제 후에도 유지` : "기본 선택지 · 저장된 레슨 기록 없음"}</small></div><div class="member-admin-actions"><button type="button" class="member-admin-edit" data-category-option-edit="${escapeAttr(norm(label))}">전체 조건 수정</button><button type="button" class="member-admin-delete" data-category-option-key="${escapeAttr(norm(label))}">삭제</button></div></div>`;
               }).join("")
-            : '<div class="empty">등록된 회원 구분 선택지가 없습니다. ＋에서 조건을 저장하면 새 구분이 추가됩니다.</div>';
+            : `<div class="empty">${query ? "검색 결과가 없습니다." : "등록된 회원 구분 선택지가 없습니다. ＋에서 조건을 저장하면 새 구분이 추가됩니다."}</div>`;
         }
         function renderCategoryAdmin() {
           const root = $("#categoryAdminList"),
+            query = norm($("#adminSearch")?.value || ""),
             grouped = new Map();
           lessons.forEach((x) => {
             const label = String(x.category || "").trim();
@@ -4882,19 +4978,27 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             item.count++;
             if (x.name) item.members.add(norm(x.name));
           });
-          const rows = [...grouped.values()].sort((a, b) => a.label.localeCompare(b.label, "ko"));
+          const rows = [...grouped.values()]
+            .filter((x) => !query || norm([x.label, ...x.members].join(" ")).includes(query))
+            .sort((a, b) => a.label.localeCompare(b.label, "ko"));
           root.innerHTML = rows.length
             ? rows.map((x) => `<div class="member-admin-row"><div class="member-admin-copy"><strong>${escapeHtml(x.label)}</strong><small>회원 ${x.members.size}명 · 레슨 ${x.count}회</small></div><div class="member-admin-actions"><button type="button" class="member-admin-edit" data-category-edit="${escapeAttr(x.key)}">전체 조건 수정</button><button type="button" class="member-admin-delete" data-category-key="${escapeAttr(x.key)}">전체 삭제</button></div></div>`).join("")
-            : '<div class="empty">회원 구분별 저장 내역이 없습니다.</div>';
+            : `<div class="empty">${query ? "검색 결과가 없습니다." : "회원 구분별 저장 내역이 없습니다."}</div>`;
         }
         function renderPresetAdmin() {
-          const root = $("#presetAdminList");
+          const root = $("#presetAdminList"),
+            query = norm($("#adminSearch")?.value || "");
           if (!root) return;
-          root.innerHTML = presets.length
-            ? presets.map((x) => `<div class="member-admin-row"><div class="member-admin-copy"><strong>${escapeHtml(presetLabel(x))}</strong><small>${x.name ? `기본 회원명 ${escapeHtml(x.name)} · ` : ""}${x.teamPhone ? `팀 전화번호 ${escapeHtml(x.teamPhone)} · ` : ""}실제 입금액 입력에는 영향을 주지 않습니다.</small></div><div class="member-admin-actions"><button type="button" class="member-admin-edit" data-preset-edit="${escapeAttr(x.id)}">기준 수정</button><button type="button" class="member-admin-delete" data-preset-id="${escapeAttr(x.id)}">기준 삭제</button></div></div>`).join("")
-            : '<div class="empty">저장된 견적 기준이 없습니다. ＋ 조건에서 기준을 추가할 수 있습니다.</div>';
+          const visiblePresets = presets.filter((x) => !query || norm([presetLabel(x), x.name, x.teamPhone, digits(x.teamPhone)].join(" ")).includes(query));
+          root.innerHTML = visiblePresets.length
+            ? visiblePresets.map((x) => `<div class="member-admin-row"><div class="member-admin-copy"><strong>${escapeHtml(presetLabel(x))}</strong><small>${x.name ? `기본 회원명 ${escapeHtml(x.name)} · ` : ""}${x.teamPhone ? `팀 전화번호 ${escapeHtml(x.teamPhone)} · ` : ""}실제 입금액 입력에는 영향을 주지 않습니다.</small></div><div class="member-admin-actions"><button type="button" class="member-admin-edit" data-preset-edit="${escapeAttr(x.id)}">기준 수정</button><button type="button" class="member-admin-delete" data-preset-id="${escapeAttr(x.id)}">기준 삭제</button></div></div>`).join("")
+            : `<div class="empty">${query ? "검색 결과가 없습니다." : "저장된 견적 기준이 없습니다. ＋ 조건에서 기준을 추가할 수 있습니다."}</div>`;
         }
         function renderSettingsLists() {
+          const query = norm($("#adminSearch")?.value || "");
+          if ($("#adminSearchStatus"))
+            $("#adminSearchStatus").textContent = query ? `‘${$("#adminSearch").value}’ 검색 중 · 띄어쓰기는 무시됩니다.` : "회원, 기록, 구분 선택지와 견적 기준을 한 번에 찾습니다.";
+          $("#clearAdminSearch")?.classList.toggle("hidden", !$("#adminSearch")?.value);
           renderCategoryOptionsAdmin();
           renderMemberAdmin();
           renderCategoryAdmin();
@@ -7434,17 +7538,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         $("#packageActionBackdrop").addEventListener("click", (e) => {
           if (e.target === $("#packageActionBackdrop")) closePackageAction();
         });
-        $("#searchToggle").addEventListener("click", () => {
-          $("#searchWrap").classList.toggle("open");
-          if ($("#searchWrap").classList.contains("open"))
-            $("#searchInput").focus();
-          else {
-            $("#searchInput").value = "";
-            searchResults = [];
-            $("#searchCount").textContent = "";
-            $("#searchNext").classList.add("hidden");
-          }
-        });
+        $("#searchToggle").addEventListener("click", search);
         $("#searchInput").addEventListener("keydown", (e) => {
           if (e.key === "Enter") {
             e.preventDefault();
@@ -7452,11 +7546,15 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           }
         });
         $("#searchInput").addEventListener("input", () => {
-          if (!$("#searchInput").value) {
-            searchResults = [];
-            $("#searchCount").textContent = "";
-            $("#searchNext").classList.add("hidden");
-          }
+          const input = $("#searchInput");
+          $("#clearCalendarSearch").classList.toggle("hidden", !input.value);
+          if (!input.value) search();
+        });
+        $("#clearCalendarSearch").addEventListener("click", () => {
+          $("#searchInput").value = "";
+          $("#clearCalendarSearch").classList.add("hidden");
+          search();
+          $("#searchInput").focus();
         });
         $("#searchNext").addEventListener("click", () =>
           jumpSearch(searchIndex + 1),
@@ -7464,6 +7562,12 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         $("#summarySearch").addEventListener("input", () => {
           renderSummary();
           renderMembers();
+        });
+        $("#adminSearch").addEventListener("input", renderSettingsLists);
+        $("#clearAdminSearch").addEventListener("click", () => {
+          $("#adminSearch").value = "";
+          renderSettingsLists();
+          $("#adminSearch").focus();
         });
         $("#pendingSummaryCard").addEventListener("click", () =>
           openSummaryMetric("pending"),
