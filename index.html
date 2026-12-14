@@ -2232,6 +2232,12 @@
       .quote-metric.primary strong { color: var(--blue); }
       .quote-metric.discount strong { color: var(--red); }
       .quote-add { width: 100%; min-height: 44px; }
+      .quote-result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .quote-result-actions .quote-add { width: auto; }
+      .quote-transfer { width: 100%; min-height: 44px; }
+      @media (max-width: 480px) {
+        .quote-result-actions { grid-template-columns: 1fr; }
+      }
       .quote-note { margin: 0 0 6px; color: var(--muted); font-size: 12px; }
       .quote-line { display: flex; align-items: center; gap: 10px; padding: 11px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
       .quote-line > span:first-child { flex: 1; min-width: 0; font-weight: 750; }
@@ -2451,7 +2457,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         <div class="top-actions">
           <button class="icon-btn" id="themeBtn" type="button"></button>
           <div class="top-action-group" id="backupActions">
-            <button class="icon-btn" id="exportBtn" title="JSON을 복사하고 파일로 저장">
+            <button class="icon-btn" id="exportBtn" title="백업 방법 선택">
               백업</button
             ><button class="icon-btn" id="importBtn" title="JSON 붙여넣기 또는 파일 선택">
               불러오기</button
@@ -2762,7 +2768,10 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                 <label>레슨 횟수<select id="qCount"></select></label>
               </div>
               <div class="quote-metrics" id="qMetrics"></div>
-              <button type="button" class="primary-btn quote-add" id="qAdd">＋ 견적에 담기</button>
+              <div class="quote-result-actions">
+                <button type="button" class="primary-btn quote-transfer" id="qTransfer">입력</button>
+                <button type="button" class="secondary-btn quote-add" id="qAdd">＋ 견적에 담기</button>
+              </div>
             </div>
             <div class="quote-card">
               <h2>레슨가격 견적표</h2>
@@ -2936,7 +2945,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               <div><dt>날짜 칸</dt><dd>선택한 날짜의 레슨을 시간순으로 표시합니다. 날짜 칸에는 레슨을 최대 5개까지 보이고 나머지는 개수로 표시합니다.</dd></div>
               <div><dt>＋ 레슨 추가</dt><dd>입력 화면을 열고 선택한 날짜를 회차 날짜에 넣습니다. 날짜를 고르지 않았으면 날짜를 직접 선택합니다.</dd></div>
               <div><dt>레슨 항목</dt><dd>누르면 회원·금액·비고와 회차 정보를 확인하고 수정·취소·펑크·삭제할 수 있습니다.</dd></div>
-              <div><dt>백업</dt><dd>전체 백업 JSON을 복사하고 파일로도 저장합니다. 자동 복사가 막히면 열린 창에서 JSON을 직접 복사합니다.</dd></div>
+              <div><dt>백업</dt><dd>누르면 <b>복사만</b>, <b>파일로 내려받기</b>, <b>둘 다</b> 중에서 고릅니다. 자동 복사가 막히면 열린 창에서 JSON을 직접 복사합니다.</dd></div>
               <div><dt>불러오기</dt><dd>백업 JSON을 붙여넣거나 파일로 선택합니다. 미리보기에서 병합 또는 덮어쓰기를 고릅니다. 덮어쓰기 전 현재 자료를 보호 백업합니다.</dd></div>
             </dl>
             <p class="guide-tip">날짜 숫자는 일요일·공휴일 빨강, 토요일 파랑, 평일 기본색입니다. 레슨 색은 회원 구분과 상태를 나타냅니다. 펑크·취소 일정은 기록으로 남지만 해당 시간에 새 레슨을 등록할 수 있습니다.</p>
@@ -2951,7 +2960,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             </ol>
             <h3>입력 항목과 버튼</h3>
             <dl class="guide-list">
-              <div><dt>회원 구분</dt><dd>＋ 조건에서 저장한 회원 구분을 선택합니다. all과 정상가는 가격 기준 전용이라 목록에 나오지 않습니다.</dd></div>
+              <div><dt>회원 구분</dt><dd>＋ 조건에서 저장한 회원 구분을 선택합니다. all과 정상가는 항상 선택할 수 있습니다.</dd></div>
               <div><dt>레슨 유형</dt><dd>1:1, 1:2, 단체처럼 입력합니다. 저장된 견적 기준과 일치하면 견적을 표시합니다.</dd></div>
               <div><dt>회원명 · 전화번호</dt><dd>회원명을 입력하면 기존 이름을 추천합니다. 추천 이름을 고르면 저장된 전화번호를 불러옵니다. 번호가 다르면 수정할 수 있습니다.</dd></div>
               <div><dt>레슨시간 · 레슨 횟수</dt><dd>기본 시간은 모든 회차에 적용합니다. 회차별 시간은 아래에서 바꿀 수 있습니다. 횟수는 1~20회입니다.</dd></div>
@@ -3120,6 +3129,22 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         </div>
       </div>
     </div>
+    <div class="modal-backdrop" id="backupChoiceBackdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backupChoiceTitle">
+        <div class="modal-head">
+          <div>
+            <h2 id="backupChoiceTitle">백업 방법 선택</h2>
+            <div class="modal-sub">일정·회원 정보·견적 기준을 백업합니다.</div>
+          </div>
+          <button class="close-btn" id="closeBackupChoice" aria-label="닫기">×</button>
+        </div>
+        <div style="display: grid; gap: 8px; margin-top: 18px">
+          <button type="button" class="secondary-btn" style="min-height: 46px" data-backup-mode="copy">복사만 하기</button>
+          <button type="button" class="secondary-btn" style="min-height: 46px" data-backup-mode="file">파일로 내려받기</button>
+          <button type="button" class="primary-btn" style="min-height: 46px" data-backup-mode="both">복사 + 파일 둘 다</button>
+        </div>
+      </div>
+    </div>
     <div class="modal-backdrop" id="backupCopyFallbackBackdrop">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backupCopyFallbackTitle">
         <div class="modal-head">
@@ -3148,7 +3173,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         <form id="presetForm">
           <div class="form-grid" style="margin-top: 18px">
             <div class="field">
-              <label for="presetCategory">회원 구분 · 필수 (공통은 all, 할인 비교는 정상가)</label>
+              <label for="presetCategory">회원 구분 · 필수</label>
               <input id="presetCategory" list="presetCategoryList" required placeholder="회원 구분, all, 정상가" />
               <datalist id="presetCategoryList"></datalist>
             </div>
@@ -3643,10 +3668,9 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           const select = $("#category");
           if (!select) return;
           const current = preferred || select.value;
-          select.innerHTML = categories.length
-            ? categories.map((x) => `<option value="${escapeAttr(x)}">${escapeHtml(x)}</option>`).join("")
-            : '<option value="">＋ 조건에서 회원 구분을 추가하세요</option>';
-          select.value = categories.includes(current) ? current : (categories[0] || "");
+          const values = [...categories, "all", "정상가"];
+          select.innerHTML = values.map((x) => `<option value="${escapeAttr(x)}">${escapeHtml(x)}</option>`).join("");
+          select.value = values.includes(current) ? current : values[0];
         }
         function selectHistoricalCategory(category) {
           const value = String(category || "");
@@ -4004,6 +4028,39 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             normal: regular == null ? null : regular * count,
           };
         }
+        function transferQuoteToInput() {
+          const q = currentQuote();
+          if (!q) {
+            showToast("먼저 계산할 견적 조건을 선택해 주세요.");
+            return;
+          }
+          const category = $("#qCategory").value;
+          resetForm();
+          renderCategorySelect(category);
+          if ($("#category").value !== category) {
+            showToast("입력 시트에서 사용할 회원 구분을 찾을 수 없습니다.");
+            return;
+          }
+          $("#lessonType").value = q.type;
+          $("#sessionCount").value = String(q.count);
+          const defaultDuration = $("#defaultDuration");
+          if (Array.from(defaultDuration.options).some((option) => option.value === q.duration)) {
+            defaultDuration.value = q.duration;
+          }
+          const firstDate = selectedDate >= START && selectedDate <= END ? selectedDate : "";
+          setSessionRows(q.count, Array.from({ length: q.count }, (_, i) => ({
+            duration: q.duration,
+            date: i === 0 ? firstDate : "",
+          })));
+          depositManuallyEdited = false;
+          depositAutofilled = false;
+          updateSource();
+          updateQuote();
+          checkDuplicate();
+          switchScreen("inputScreen");
+          $("#memberName").focus({ preventScroll: true });
+          showToast("견적 조건을 입력 시트로 옮겼습니다. 회원명과 날짜·시간을 입력해 주세요.");
+        }
         function renderQuote() {
           if (!$("#quoteScreen")) return;
           const names = quoteCategories();
@@ -4062,6 +4119,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         function initQuote() {
           $("#qCount").innerHTML = Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">${i + 1}회</option>`).join("");
           ["#qCategory", "#qType", "#qDuration", "#qCount"].forEach((id) => $(id).addEventListener("change", renderQuote));
+          $("#qTransfer").addEventListener("click", transferQuoteToInput);
           $("#qAdd").addEventListener("click", () => {
             const q = currentQuote();
             if (!q) return;
@@ -4618,7 +4676,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           $("#presetHint").textContent = fromSettings
             ? "회원 구분·레슨 유형·시간·회원명·가격·팀 전화번호를 함께 수정할 수 있습니다. 인당가격 선택 시 레슨 유형의 인원수를 곱해 회당 가격으로 저장합니다."
             : "회원 구분만 필수입니다. all을 입력하면 모든 회원 구분에 공통 적용됩니다. 인당가격 선택 시 레슨 유형의 인원수를 곱해 회당 가격으로 저장하며, 실제 입금액과는 별도로 견적 참고에만 사용합니다.";
-          $("#presetCategory").value = preset?.category || (fromSettings ? categoryOriginKey : $("#category").value) || "";
+          $("#presetCategory").value = preset?.category || (fromSettings ? categoryOriginKey : isCommonCategory($("#category").value) ? "" : $("#category").value) || "";
           $("#presetLessonType").value = preset?.lessonType || (fromSettings ? "" : $("#lessonType").value) || "";
           $("#presetDuration").value = preset?.duration || (fromSettings ? "" : $("#defaultDuration").value) || "";
           $("#presetMemberName").value = preset?.name || (fromSettings ? "" : $("#memberName").value) || "";
@@ -4712,10 +4770,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         }
         function applyPreset(p) {
           if (!p) return;
-          if (!isCommonCategory(p.category)) {
-            ensureCategoryOption(p.category);
-            $("#category").value = p.category;
-          }
+          ensureCategoryOption(p.category);
+          $("#category").value = isCommonCategory(p.category) ? norm(p.category) : p.category;
           if (p.lessonType) $("#lessonType").value = p.lessonType;
           if (p.name) $("#memberName").value = p.name;
           if (p.teamPhone) $("#teamPhone").value = formatPhone(p.teamPhone);
@@ -5580,7 +5636,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           renderCategorySelect();
           $("#category").value = categories.includes("시즌레슨")
             ? "시즌레슨"
-            : (categories[0] || "");
+            : (categories[0] || "정상가");
           $("#sessionCount").value = "1";
           $("#sessionCount").disabled = false;
           $("#defaultDuration").value = "2시간";
@@ -6124,7 +6180,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
               ["검색과 미확정 일정", "검색으로 일정을 찾고 결과가 여럿이면 다음 버튼을 누릅니다.", "#searchToggle"],
               ["미확정 일정", "날짜 미정 레슨은 이 버튼을 눌러 확인합니다.", "#pendingBtn"],
               ["새 레슨 등록", "날짜를 선택한 뒤 레슨 추가를 누릅니다. 입력 화면에 선택한 날짜가 전달됩니다.", "#addSelectedDay"],
-              ["백업과 복원", "백업은 JSON 복사와 파일 저장을 함께 합니다. 불러오기는 붙여넣기 또는 파일 선택 후 병합·덮어쓰기를 고릅니다.", "#backupActions"],
+              ["백업과 복원", "백업을 누르면 복사만, 파일 내려받기, 둘 다 중에서 고릅니다. 불러오기는 붙여넣기 또는 파일 선택 후 병합·덮어쓰기를 고릅니다.", "#backupActions"],
               ["다크모드", "🌙 / ☀️ 버튼으로 화면 색을 바꿉니다. 선택한 모드는 다음에도 유지됩니다.", "#themeBtn"],
               ["사용 설명서 펼치기", "아래 메뉴의 › 를 누르면 사용 설명서 탭이 나타납니다. ‹ 를 누르면 다시 접힙니다.", "#navMore"],
             ],
@@ -6132,7 +6188,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           inputScreen: {
             title: "입력",
             steps: [
-              ["회원 정보", "처음에는 회원 구분이 비어 있으니 ＋ 조건에서 먼저 추가하세요. 그다음 회원 구분과 유형을 입력합니다. 회원명 추천을 고르면 저장된 전화번호를 불러옵니다.", "#category"],
+              ["회원 구분", "회원 구분은 가격 기준입니다. 얼리버드, 다른 팀 레슨 등을 설정해 가격 정보를 등록해 둘 수 있습니다.", "#category"],
               ["금액", "실제 받은 총액을 입력합니다. 저장된 견적이 있으면 자동 표시되며 금액은 직접 바꿀 수 있습니다.", "#deposit"],
               ["회차별 일정", "각 회차의 날짜·시작 시간·레슨시간을 입력합니다. 날짜 미정은 체크하고 회차 비고를 씁니다.", "#sessionList .session-entry, #sessionList"],
               ["운영 시간과 중복", "레슨 전체가 운영 시간 안에 끝나야 합니다. 시간이 겹치면 저장되지 않습니다.", "#sessionList .session-entry, #sessionList"],
@@ -6734,18 +6790,28 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           area.focus();
           area.select();
         }
-        function exportData() {
-          const text = JSON.stringify(backupPayload(), null, 2);
-          const copyPromise = copyBackupText(text);
-          downloadBackupText(text);
+        function exportData(mode) {
+          const text = JSON.stringify(backupPayload(), null, 2),
+            wantsCopy = mode !== "file",
+            wantsFile = mode !== "copy";
+          $("#backupChoiceBackdrop").classList.remove("open");
+          // 복사를 먼저 시작해야 아이폰 공유 창이 떠도 복사가 됩니다.
+          const copyPromise = wantsCopy ? copyBackupText(text) : Promise.resolve(true);
+          if (wantsFile) downloadBackupText(text);
           copyPromise.then((copied) => {
-            if (copied) showToast(isIOS ? "클립보드에 복사했습니다. 공유 창에서 '파일에 저장'을 눌러 주세요." : "백업 JSON을 클립보드에 복사했고 파일로도 저장했습니다.");
-            else {
+            if (!copied) {
+              $("#backupCopyFallbackBackdrop .modal-sub").textContent =
+                "브라우저가 자동 복사를 허용하지 않았습니다. 아래 내용을 선택해 복사하세요." +
+                (wantsFile ? " JSON 파일 저장도 함께 진행했습니다." : "");
               openBackupCopyFallback(text);
               showToast("자동 복사가 막혀 복사 창을 열었습니다. JSON을 직접 복사해 주세요.");
-            }
+            } else if (!wantsFile) showToast("백업 JSON을 클립보드에 복사했습니다.");
+            else if (isIOS)
+              showToast(`${wantsCopy ? "클립보드에 복사했습니다. " : ""}공유 창에서 '파일에 저장'을 눌러 주세요.`);
+            else showToast(wantsCopy ? "백업 JSON을 클립보드에 복사했고 파일로도 저장했습니다." : "백업 파일 저장을 시작했습니다.");
           });
         }
+
         function normalizeImportedItems(items) {
           return items.map((x) => ({
             ...x,
@@ -7436,7 +7502,14 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         $("#cancelMemberDelete").addEventListener("click", cancelSettingsDelete);
         $("#confirmMemberDelete").addEventListener("click", confirmSettingsDelete);
         $("#memberDeleteBackdrop").addEventListener("click", (e) => { if (e.target === $("#memberDeleteBackdrop")) cancelSettingsDelete(); });
-        $("#exportBtn").addEventListener("click", exportData);
+        $("#exportBtn").addEventListener("click", () => $("#backupChoiceBackdrop").classList.add("open"));
+        $$("[data-backup-mode]").forEach((button) =>
+          button.addEventListener("click", () => exportData(button.dataset.backupMode)),
+        );
+        $("#closeBackupChoice").addEventListener("click", () => $("#backupChoiceBackdrop").classList.remove("open"));
+        $("#backupChoiceBackdrop").addEventListener("click", (e) => {
+          if (e.target === $("#backupChoiceBackdrop")) $("#backupChoiceBackdrop").classList.remove("open");
+        });
         function closePasteImport() {
           $("#pasteImportBackdrop").classList.remove("open");
         }
