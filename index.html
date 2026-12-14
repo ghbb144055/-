@@ -1086,6 +1086,10 @@
       #presetBackdrop {
         z-index: 30;
       }
+      #presetBackdrop.tutorial-scroll-mode .modal {
+        max-height: 64vh;
+        overflow-y: auto;
+      }
       .modal {
         width: min(480px, 100%);
         max-height: 88vh;
@@ -2321,6 +2325,12 @@
       .quote-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
       .quote-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
       .quote-card h2 { margin: 0 0 8px; font-size: 17px; }
+      .quote-table-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+      .quote-table-head h2 { margin: 0; }
+      .quote-table-fold { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--muted); }
+      .quote-table-fold:hover { background: var(--blue-soft); color: var(--blue); }
+      .quote-table-fold svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.16s ease; }
+      .quote-table-fold[aria-expanded="false"] svg { transform: rotate(180deg); }
       .quote-empty { text-align: center; color: var(--muted); font-size: 13px; line-height: 1.8; }
       .quote-grid, .quote-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .quote-grid label { font-size: 12px; font-weight: 800; }
@@ -2364,6 +2374,9 @@ html[data-theme="dark"] .summary-label { color: var(--muted); }
 html[data-theme="dark"] .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
 html[data-theme="dark"] .month-btn { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); color: var(--ink); }
 html[data-theme="dark"] .search-wrap.open input { border: 1px solid var(--line); }
+html[data-theme="dark"] .calendar-search-row .search-wrap.open input { background: #252f43; border-color: #4c5a75; color: #f1f5fd; }
+html[data-theme="dark"] .calendar-search-row .search-wrap.open input::placeholder { color: #b5c1d5; }
+html[data-theme="dark"] .calendar-search-row .search-wrap.open input:focus { background: #2a3650; border-color: #829ee7; }
 html[data-theme="dark"] .search-nav { color: var(--muted); }
 html[data-theme="dark"] .small-btn { background: rgba(28, 32, 41, 1); border: 1px solid var(--line); }
 html[data-theme="dark"] .weekdays { border-bottom: 1px solid var(--line); }
@@ -2867,14 +2880,9 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               </div>
               <div class="quote-metrics" id="qMetrics"></div>
               <div class="quote-result-actions">
-                <button type="button" class="primary-btn quote-transfer" id="qTransfer">입력</button>
-                <button type="button" class="secondary-btn quote-add" id="qAdd">＋ 견적에 담기</button>
+                <button type="button" class="secondary-btn quote-transfer" id="qTransfer">레슨 입력</button>
+                <button type="button" class="primary-btn quote-add" id="qAdd">+ 견적 추가</button>
               </div>
-            </div>
-            <div class="quote-card">
-              <h2>레슨가격 견적표</h2>
-              <p class="quote-note" id="qTableNote"></p>
-              <div id="qTable"></div>
             </div>
           </div>
           <div class="quote-card" id="qBundle">
@@ -2882,6 +2890,16 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             <div id="qItems"></div>
             <div id="qTotal"></div>
             <button type="button" class="small-btn" id="qClear">초기화</button>
+          </div>
+          <div class="quote-card hidden" id="qTableCard">
+            <div class="quote-table-head">
+              <h2>레슨가격 견적표</h2>
+              <button class="quote-table-fold" id="qTableFold" type="button" aria-label="중간 견적 접기" title="중간 견적 접기" aria-controls="qTable" aria-expanded="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 14 6-6 6 6"></path></svg>
+              </button>
+            </div>
+            <p class="quote-note" id="qTableNote"></p>
+            <div id="qTable"></div>
           </div>
         </section>
         <section class="screen" id="membersScreen">
@@ -3069,7 +3087,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               <div><dt>공통 비고</dt><dd>모든 회차에 함께 저장할 내용을 적습니다. 회차별 내용은 각 회차 비고에 씁니다.</dd></div>
               <div><dt>일정 삽입</dt><dd>저장 전 확인 창을 엽니다. 시간이 겹치거나 운영 시간 밖이면 해당 일정은 저장되지 않습니다.</dd></div>
               <div><dt>취소</dt><dd>수정 중인 입력을 저장하지 않고 끝냅니다.</dd></div>
-              <div><dt>＋ 조건</dt><dd>새 회원 구분과 견적 기준을 만듭니다. 회원 구분은 필수이며 유형·시간·회원명·회당 가격·팀 번호는 선택입니다. 시간은 1~4시간 버튼 또는 직접 입력으로 정합니다.</dd></div>
+              <div><dt>＋ 조건</dt><dd>회원 구분과 견적 참고 기준을 저장합니다. 회원 구분만 필수이며 all은 공통 기준, 정상가는 할인 비교 기준입니다. 자동 견적에 쓰려면 회원 구분·레슨 유형·시간·가격을 맞춰 저장하세요. 1~4시간은 빠른 버튼, 5·6시간은 추천 목록에서 선택합니다. 기본은 회당 가격이며 인당가격은 레슨 유형의 인원수만큼 곱합니다. 1시간을 선택하면 시간당 가격도 설정할 수 있고 선택한 레슨 시간에 비례해 계산합니다. 회원명과 팀 전화번호는 선택이며, 실제 입금액은 입력 시트에서 확인·수정할 수 있습니다.</dd></div>
               <div><dt>⚙ 회원</dt><dd>저장된 회원 정보, 회원 구분, 레슨 기록, 견적 기준을 확인·수정·삭제합니다. 수정은 저장을 눌러야 적용됩니다. 삭제는 재확인 창이 나옵니다.</dd></div>
             </dl>
             <p class="guide-tip">시작 시간은 주간 08:30~16:30 또는 야간 18:00~22:00 운영 시간 안에서 선택합니다. 레슨이 운영 종료 시간을 넘으면 저장할 수 없습니다.</p>
@@ -3080,7 +3098,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               <li><b>＋ 견적 기준 저장</b>에서 회원 구분, 레슨 유형, 시간, 가격을 저장합니다.</li>
               <li>회원 구분에 <b>정상가</b>를 저장하면 같은 유형·시간의 할인 금액과 할인율이 표시됩니다.</li>
               <li>조건을 고르면 레슨비를 계산합니다. 레슨비는 회당 가격 × 횟수입니다.</li>
-              <li><b>＋ 견적에 담기</b>로 여러 조건을 합산합니다. 견적 묶음은 앱을 다시 열면 비워집니다.</li>
+              <li><b>+ 견적 추가</b>로 여러 조건을 합산합니다. 견적 묶음은 앱을 다시 열면 비워집니다.</li>
             </ol>
           </article>
         <article class="guide-section" id="guide-members">
@@ -4107,7 +4125,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           renderStorageUsage();
           renderQuote();
         }
-        let quoteItems = [];
+        let quoteItems = [],
+          quoteIntermediateCollapsed = false;
         function pricedPresets() {
           return presets.filter((x) => x.lessonType && x.duration && x.price != null);
         }
@@ -4199,6 +4218,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           const names = quoteCategories();
           $("#quoteEmpty").classList.toggle("hidden", !!names.length);
           $("#quoteBody").classList.toggle("hidden", !names.length);
+          $("#qTableCard").classList.toggle("hidden", !names.length);
           renderQuoteBundle();
           if (!names.length) return;
           fillSelect($("#qCategory"), names, (v) => (v === "all" ? "공통(all)" : v));
@@ -4217,6 +4237,21 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           );
           const q = currentQuote();
           if (!q) return;
+          const selectedRowName = q.category === "all" ? "공통" : q.category,
+            rangeLow = q.normal == null ? null : Math.min(q.total, q.normal),
+            rangeHigh = q.normal == null ? null : Math.max(q.total, q.normal),
+            hasIntermediate = q.normal != null && rangeLow !== rangeHigh && names.some((name) => {
+              const rule = matchingPriceRule(name, q.type, q.duration);
+              if (!rule) return false;
+              const rowName = name === "all" ? "공통" : name,
+                total = Number(rule.price) * q.count;
+              return norm(rowName) !== norm(selectedRowName) && total > rangeLow && total < rangeHigh;
+            });
+          const foldButton = $("#qTableFold");
+          foldButton.classList.toggle("hidden", !hasIntermediate);
+          foldButton.setAttribute("aria-expanded", String(!quoteIntermediateCollapsed));
+          foldButton.setAttribute("aria-label", quoteIntermediateCollapsed ? "중간 견적 펼치기" : "중간 견적 접기");
+          foldButton.title = quoteIntermediateCollapsed ? "중간 견적 펼치기" : "중간 견적 접기";
           const people = presetPersonCount(q.type) || 1;
           $("#qMetrics").innerHTML = [
             q.normal != null ? quoteMetric("정상가", won(q.normal)) : "",
@@ -4231,9 +4266,12 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             .map((x) => ({ name: x.name === "all" ? "공통" : x.name, total: Number(x.rule.price) * q.count }))
             .sort((a, b) => a.total - b.total);
           if (q.normal != null) rows.unshift({ name: "정상가", total: q.normal, regular: true });
+          const displayedRows = quoteIntermediateCollapsed && hasIntermediate
+            ? rows.filter((x) => x.regular || norm(x.name) === norm(selectedRowName) || x.total <= rangeLow || x.total >= rangeHigh)
+            : rows;
           $("#qTableNote").textContent = `${q.type} · ${durationDisplay(q.duration)} · ${q.count}회 기준`;
-          $("#qTable").innerHTML = rows
-            .map((x) => `<div class="quote-line${x.name === q.category ? " selected" : ""}"><span>${escapeHtml(x.name)}</span><span><strong>${won(x.total)}</strong>${q.normal != null && !x.regular ? `<small>${discountText(q.normal, x.total)}</small>` : ""}</span></div>`)
+          $("#qTable").innerHTML = displayedRows
+            .map((x) => `<div class="quote-line${norm(x.name) === norm(selectedRowName) ? " selected" : ""}"><span>${escapeHtml(x.name)}</span><span><strong>${won(x.total)}</strong>${q.normal != null && !x.regular ? `<small>${discountText(q.normal, x.total)}</small>` : ""}</span></div>`)
             .join("");
         }
         function renderQuoteBundle() {
@@ -4257,6 +4295,10 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           $("#qCount").innerHTML = Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">${i + 1}회</option>`).join("");
           ["#qCategory", "#qType", "#qDuration", "#qCount"].forEach((id) => $(id).addEventListener("change", renderQuote));
           $("#qTransfer").addEventListener("click", transferQuoteToInput);
+          $("#qTableFold").addEventListener("click", () => {
+            quoteIntermediateCollapsed = !quoteIntermediateCollapsed;
+            renderQuote();
+          });
           $("#qAdd").addEventListener("click", () => {
             const q = currentQuote();
             if (!q) return;
@@ -6347,7 +6389,12 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
               ["회차별 일정", "각 회차의 날짜·시작 시간·레슨시간을 입력합니다. 날짜 미정은 체크하고 회차 비고를 씁니다.", "#sessionList .session-entry, #sessionList"],
               ["운영 시간과 중복", "레슨 전체가 운영 시간 안에 끝나야 합니다. 시간이 겹치면 저장되지 않습니다.", "#sessionList .session-entry, #sessionList"],
               ["일정 삽입", "확인 창에서 입력 내용을 점검한 뒤 일정을 저장합니다.", "#submitBtn"],
-              ["＋ 조건", "회원 구분과 견적 기준을 저장합니다. 회원 구분은 필수입니다. all은 공통 가격, 정상가는 할인 비교용 가격입니다.", "#addPresetBtn"],
+              ["＋ 조건 열기", "입력 시트에서 ＋ 조건을 눌러 회원 구분과 견적 기준을 저장합니다. 다음 단계부터 실제 저장 창을 열어 각 입력 항목을 가리킵니다.", "#addPresetBtn"],
+              ["회원 구분 입력", "＋ 조건 저장 창이 열려 있습니다. 회원 구분만 필수입니다. all은 공통 기준, 정상가는 할인 비교 기준으로 입력합니다.", "#presetCategory", "preset"],
+              ["레슨 유형과 시간", "자동 견적에 사용하려면 회원 구분·레슨 유형·시간·가격 기준을 맞춰 저장합니다. 1~4시간은 빠른 버튼, 5·6시간은 시간 입력칸의 추천 목록에서 선택합니다.", "#presetDuration", "preset"],
+              ["가격과 인당 설정", "기본 가격은 레슨 1회 전체의 회당 금액입니다. 인당가격을 선택하면 1:3 같은 유형의 인원수만큼 곱합니다. 회원명과 팀 전화번호는 선택 입력입니다.", ".preset-price-label-row", "preset"],
+              ["시간당 가격 설정", "시간을 1시간으로 선택하면 시간당 가격 옵션이 나타납니다. 이 기준을 저장하면 2시간·3시간 등은 시간당 가격에 선택한 레슨 시간을 곱해 계산합니다.", "#presetDuration", "preset"],
+              ["저장과 견적 반영", "기준 저장을 누르면 회원 구분이 입력 항목에 추가되고, 구분·유형·시간이 일치하는 기준은 견적 참고에 적용됩니다. 실제 입금액과 다르면 입력 시트에서 수정하세요.", "#savePresetBtn", "preset"],
               ["⚙ 회원", "저장한 회원 정보와 구분·견적 기준을 확인하고 수정·삭제합니다.", "#manageMembersBtn"],
             ],
           },
@@ -6359,7 +6406,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
               ["조건 선택", "회원 구분, 레슨 유형, 시간, 횟수를 고릅니다. 레슨비는 회당 가격 × 횟수입니다.", "#quoteEmpty:not(.hidden), #quoteBody .quote-grid"],
               ["계산 결과", "최종 레슨비와 회당 가격을 확인합니다. 정상가가 있으면 할인가격도 보입니다.", "#quoteEmpty:not(.hidden), #qMetrics"],
               ["레슨가격 견적표", "같은 조건의 가격을 회원 구분별로 비교합니다.", "#quoteEmpty:not(.hidden), #qTable"],
-              ["견적 묶음", "＋ 견적에 담기로 여러 조건을 합산합니다. 앱을 다시 열면 비워집니다.", "#quoteEmpty:not(.hidden), #qAdd"],
+              ["견적 묶음", "+ 견적 추가로 여러 조건을 합산합니다. 앱을 다시 열면 비워집니다.", "#quoteEmpty:not(.hidden), #qAdd"],
             ],
           },
           membersScreen: {
@@ -6376,6 +6423,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         let activeTutorialScreen = "";
         let activeTutorialStep = 0;
         let tutorialOriginalBodyPaddingBottom = null;
+        let tutorialOpenedPresetDialog = false;
         function clearTutorialHighlight() {
           $$(".tutorial-highlight").forEach((el) => {
             el.classList.remove("tutorial-highlight");
@@ -6442,23 +6490,70 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           const scrollY = Math.max(0, Math.min(maxScroll, current + rect.top - desiredTop));
           window.scrollTo(0, scrollY);
         }
-        function revealTutorialTarget(selector) {
+        function revealTutorialTarget(selector, shouldScroll = true) {
           clearTutorialHighlight();
           const target = selector ? $(selector) : null;
           if (!target || !target.getClientRects().length) return;
           const modal = $("#tutorialBackdrop .tutorial-modal");
           target.classList.add("tutorial-highlight");
           target.setAttribute("aria-current", "step");
-          if (modal) scrollTutorialTargetIntoView(target, modal);
+          if (modal && shouldScroll) scrollTutorialTargetIntoView(target, modal);
+        }
+        function scrollPresetTutorialTargetIntoClearArea(selector) {
+          const target = selector ? $(selector) : null,
+            panel = $("#presetBackdrop .modal"),
+            popup = $("#tutorialBackdrop .tutorial-modal");
+          if (!target || !panel || !popup) return;
+          const gap = 14,
+            panelRect = panel.getBoundingClientRect(),
+            popupRect = popup.getBoundingClientRect(),
+            targetRect = target.getBoundingClientRect(),
+            top = Math.max(gap, panelRect.top + gap),
+            bottom = Math.min(window.innerHeight - gap, panelRect.bottom - gap),
+            zones = [
+              { top, bottom: Math.min(bottom, popupRect.top - gap) },
+              { top: Math.max(top, popupRect.bottom + gap), bottom },
+            ].filter((zone) => zone.bottom > zone.top + 8);
+          if (!zones.length) return;
+          const maxScroll = Math.max(0, panel.scrollHeight - panel.clientHeight),
+            candidates = zones.map((zone) => {
+              const available = zone.bottom - zone.top,
+                fits = targetRect.height <= available,
+                desiredTop = fits
+                  ? Math.max(zone.top, Math.min(targetRect.top, zone.bottom - targetRect.height))
+                  : zone.top,
+                delta = targetRect.top - desiredTop,
+                nextScroll = Math.max(0, Math.min(maxScroll, panel.scrollTop + delta));
+              return {
+                nextScroll,
+                score: Math.abs(nextScroll - panel.scrollTop) + (fits ? 0 : 100000),
+              };
+            }).sort((a, b) => a.score - b.score);
+          if (candidates.length) panel.scrollTop = candidates[0].nextScroll;
         }
         function renderTutorialStep() {
           const flow = tutorialFlows[activeTutorialScreen];
           if (!flow) return;
           clearTutorialHighlight();
-          const [heading, copy, selector] = flow.steps[activeTutorialStep];
+          const [heading, copy, selector, mode] = flow.steps[activeTutorialStep];
+          if (mode === "preset") {
+            if (!$("#presetBackdrop").classList.contains("open")) {
+              openPresetDialog();
+              tutorialOpenedPresetDialog = true;
+            }
+            $("#presetBackdrop").classList.add("tutorial-scroll-mode");
+          } else {
+            $("#presetBackdrop").classList.remove("tutorial-scroll-mode");
+            if (tutorialOpenedPresetDialog) {
+              closePresetDialog();
+              tutorialOpenedPresetDialog = false;
+            }
+          }
           const pct = Math.round(((activeTutorialStep + 1) / flow.steps.length) * 100);
           $("#tutorialTitle").textContent = `${flow.title} 튜토리얼`;
-          $("#tutorialSubtitle").textContent = "현재 설명 중인 버튼·영역은 노란 테두리로 표시되며 화면 안으로 자동 이동합니다.";
+          $("#tutorialSubtitle").textContent = mode === "preset"
+            ? "＋ 조건 창을 띄워 설명 중인 항목을 노란 테두리로 가리킵니다."
+            : "현재 설명 중인 버튼·영역은 노란 테두리로 표시되며 화면 안으로 자동 이동합니다.";
           $("#tutorialStepCount").textContent = `${activeTutorialStep + 1} / ${flow.steps.length}`;
           $("#tutorialStepTitle").textContent = heading;
           $("#tutorialStepCopy").textContent = copy;
@@ -6467,7 +6562,12 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           $("#tutorialPrev").disabled = activeTutorialStep === 0;
           $("#tutorialNext").textContent = activeTutorialStep === flow.steps.length - 1 ? "완료" : "다음";
           positionTutorialPopup();
-          revealTutorialTarget(selector);
+          if (mode === "preset") {
+            revealTutorialTarget(selector, false);
+            scrollPresetTutorialTargetIntoClearArea(selector);
+          } else {
+            revealTutorialTarget(selector);
+          }
         }
         function startTutorial(screen) {
           if (!tutorialFlows[screen]) return;
@@ -6479,12 +6579,16 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           }
           activeTutorialScreen = screen;
           activeTutorialStep = 0;
+          tutorialOpenedPresetDialog = false;
           $("#tutorialBackdrop").classList.add("open");
           renderTutorialStep();
           $("#tutorialNext").focus({ preventScroll: true });
         }
         function closeTutorial() {
           clearTutorialHighlight();
+          if (tutorialOpenedPresetDialog) closePresetDialog();
+          tutorialOpenedPresetDialog = false;
+          $("#presetBackdrop").classList.remove("tutorial-scroll-mode");
           $("#tutorialBackdrop").classList.remove("open");
           activeTutorialScreen = "";
           if (tutorialOriginalBodyPaddingBottom !== null) {
