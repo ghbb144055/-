@@ -600,6 +600,165 @@
         color: var(--muted);
         font-size: 12px;
       }
+      .section-head-action.schedule-section-head {
+        align-items: center;
+      }
+      .schedule-view-toggle {
+        display: grid;
+        place-items: center;
+        flex: 0 0 40px;
+        width: 40px;
+        padding: 0;
+      }
+      .schedule-view-toggle svg {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .schedule-week-calendar {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+        overflow-x: hidden;
+        padding-bottom: 6px;
+      }
+      .schedule-week-day {
+        min-width: 0;
+        min-height: 270px;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: var(--paper);
+      }
+      .schedule-week-day.today {
+        border-color: #7699ed;
+        box-shadow: inset 0 0 0 1px #7699ed55;
+      }
+      .schedule-week-day-head {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        padding: 2px 0 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .schedule-week-day-head span {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 750;
+      }
+      .schedule-week-day-head strong {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font-size: 15px;
+      }
+      .schedule-week-day.today .schedule-week-day-head strong {
+        background: var(--blue);
+        color: #fff;
+      }
+      .schedule-week-day-head small {
+        color: var(--muted);
+        font-size: 9px;
+      }
+      .schedule-week-events {
+        display: grid;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .schedule-week-event {
+        width: 100%;
+        min-width: 0;
+        padding: 7px;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--schedule-event-color, var(--blue));
+        border-radius: 9px;
+        background: var(--paper);
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+      }
+      .schedule-week-event:hover,
+      .schedule-week-event:focus-visible {
+        border-color: #9db3ee;
+        outline: none;
+        box-shadow: 0 0 0 2px #3868dc18;
+      }
+      .schedule-week-event-time {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--blue);
+        font-size: 10px;
+        font-weight: 850;
+      }
+      .schedule-week-event strong {
+        display: block;
+        overflow: hidden;
+        font-size: 10px;
+        line-height: 1.4;
+        text-overflow: ellipsis;
+      }
+      .schedule-week-event small {
+        display: -webkit-box;
+        overflow: hidden;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 9px;
+        line-height: 1.35;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      .schedule-week-empty {
+        padding: 9px 0;
+        color: var(--muted);
+        font-size: 10px;
+        text-align: center;
+      }
+      @media (max-width: 700px) {
+        .schedule-week-calendar {
+          gap: 3px;
+          overflow-x: hidden;
+          padding-bottom: 0;
+        }
+        .schedule-week-day {
+          min-height: 185px;
+          padding: 4px 2px;
+          border-radius: 8px;
+        }
+        .schedule-week-day-head {
+          gap: 1px;
+          padding-bottom: 4px;
+        }
+        .schedule-week-day-head span { font-size: 8px; }
+        .schedule-week-day-head strong { width: 22px; height: 22px; font-size: 12px; }
+        .schedule-week-day-head small { font-size: 7px; }
+        .schedule-week-events { gap: 3px; margin-top: 4px; }
+        .schedule-week-event {
+          padding: 3px 2px;
+          border-left-width: 2px;
+          border-radius: 5px;
+        }
+        .schedule-week-event-time { margin-bottom: 2px; font-size: 7px; }
+        .schedule-week-event strong {
+          display: -webkit-box;
+          overflow-wrap: anywhere;
+          font-size: 8px;
+          line-height: 1.15;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 2;
+        }
+        .schedule-week-event small,
+        .schedule-week-event .status-pill { display: none; }
+        .schedule-week-empty { padding: 5px 0; font-size: 7px; }
+      }
       .form-card {
         max-width: 820px;
         margin: auto;
@@ -679,6 +838,95 @@
       }
       .field.full {
         grid-column: 1/-1;
+      }
+      .session-count-picker {
+        position: relative;
+      }
+      .session-count-picker.open {
+        z-index: 50;
+      }
+      .session-count-native {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        min-height: 1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        clip-path: inset(50%);
+        overflow: hidden;
+      }
+      .session-count-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--paper);
+        color: var(--ink);
+        text-align: left;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .session-count-trigger::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        margin: -4px 3px 0 10px;
+        border-right: 1.7px solid var(--muted);
+        border-bottom: 1.7px solid var(--muted);
+        transform: rotate(45deg);
+        flex: 0 0 auto;
+      }
+      .session-count-trigger:hover,
+      .session-count-trigger:focus-visible {
+        border-color: #7699ed;
+        outline: none;
+        box-shadow: 0 0 0 3px #3868dc14;
+      }
+      .session-count-trigger:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .session-count-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        z-index: 80;
+        max-height: 238px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--paper);
+        box-shadow: 0 12px 28px rgba(20, 32, 54, 0.18);
+      }
+      .session-count-option {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: 38px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--ink);
+        text-align: left;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .session-count-option:hover,
+      .session-count-option:focus-visible,
+      .session-count-option[aria-selected="true"] {
+        outline: none;
+        background: var(--blue-soft);
+        color: var(--blue);
       }
       .hidden {
         display: none !important;
@@ -788,7 +1036,11 @@
       .preset-price-label-row label {
         margin: 0;
       }
-      .preset-per-person-toggle {
+      .preset-per-person-toggle,
+      .preset-hourly-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         min-height: 27px;
         padding: 0 10px;
         border: 1px solid #dce2ec;
@@ -798,11 +1050,17 @@
         font-size: 11px;
         font-weight: 800;
         white-space: nowrap;
+        cursor: pointer;
       }
-      .preset-per-person-toggle:hover {
+      .preset-hourly-toggle {
+        position: relative;
+      }
+      .preset-per-person-toggle:hover,
+      .preset-hourly-toggle:hover {
         border-color: #9db3ee;
       }
-      .preset-per-person-toggle.active {
+      .preset-per-person-toggle.active,
+      .preset-hourly-toggle.active {
         border-color: #7f9fe9;
         background: #dce7ff;
         color: #234b9c;
@@ -811,17 +1069,15 @@
         outline: 2px solid #7699ed;
         outline-offset: 2px;
       }
-      .preset-price-toggles { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
-      .preset-hourly-toggle {
-        display: inline-flex; align-items: center; gap: 5px; min-height: 27px; padding: 0 9px;
-        border: 1px solid #dce2ec; border-radius: 999px; background: #fff; color: #536176;
-        font-size: 11px; font-weight: 800; white-space: nowrap; cursor: pointer;
+      .preset-hourly-toggle:focus-within {
+        outline: 2px solid #7699ed;
+        outline-offset: 2px;
       }
-      .preset-hourly-toggle.active { border-color: #7f9fe9; background: #dce7ff; color: #234b9c; }
+      .preset-price-toggles { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
       .preset-price-label-row .preset-hourly-toggle { display: inline-flex; margin: 0; }
       .preset-price-label-row .preset-hourly-toggle input {
-        flex: 0 0 13px; width: 13px; height: 13px; min-height: 13px; margin: 0; padding: 0;
-        border: 0; border-radius: 3px; background: transparent; accent-color: #3868dc;
+        position: absolute; width: 1px !important; height: 1px !important; min-height: 1px !important;
+        margin: 0; padding: 0 !important; border: 0 !important; opacity: 0; pointer-events: none;
       }
       .quote-box {
         padding: 13px 14px;
@@ -2410,16 +2666,20 @@ html[data-theme="dark"] .form-section { border-bottom: 1px solid var(--line); }
 html[data-theme="dark"] .form-title span { color: var(--muted); }
 html[data-theme="dark"] .field label { color: rgba(179, 189, 205, 1); }
 html[data-theme="dark"] .field input, html[data-theme="dark"] .field select, html[data-theme="dark"] .field textarea { border: 1px solid rgba(38, 51, 71, 1); background: rgba(28, 32, 41, 1); color: var(--ink); }
+html[data-theme="dark"] .session-count-trigger { border-color: rgba(38, 51, 71, 1); background: rgba(28, 32, 41, 1); color: var(--ink); }
+html[data-theme="dark"] .session-count-menu { border-color: var(--line); background: var(--paper); }
 html[data-theme="dark"] .field input:focus, html[data-theme="dark"] .field select:focus, html[data-theme="dark"] .field textarea:focus { border-color: #7699ed; }
 html[data-theme="dark"] .session-entry { background: rgba(26, 29, 48, 1); border: 1px solid rgba(31, 40, 58, 1); }
 html[data-theme="dark"] .session-number { color: var(--blue); }
 html[data-theme="dark"] .hint { color: var(--muted); }
 html[data-theme="dark"] .preset-duration-choices button { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); color: var(--ink); }
 html[data-theme="dark"] .preset-duration-choices button:hover { border-color: rgba(54, 67, 101, 1); background: rgba(27, 33, 50, 1); }
-html[data-theme="dark"] .preset-per-person-toggle { border: 1px solid rgba(38, 51, 71, 1); background: rgba(28, 32, 41, 1); color: rgba(179, 189, 205, 1); }
-html[data-theme="dark"] .preset-per-person-toggle:hover { border-color: rgba(54, 67, 101, 1); }
+html[data-theme="dark"] .preset-per-person-toggle, html[data-theme="dark"] .preset-hourly-toggle { border: 1px solid rgba(38, 51, 71, 1); background: rgba(28, 32, 41, 1); color: rgba(179, 189, 205, 1); }
+html[data-theme="dark"] .preset-per-person-toggle:hover, html[data-theme="dark"] .preset-hourly-toggle:hover { border-color: rgba(54, 67, 101, 1); }
 html[data-theme="dark"] .preset-per-person-toggle.active { border-color: #7f9fe9; background: rgba(33, 42, 62, 1); color: rgba(156, 181, 233, 1); }
 html[data-theme="dark"] .preset-per-person-toggle:focus-visible { outline: 2px solid #7699ed; }
+html[data-theme="dark"] .preset-hourly-toggle.active { border-color: #7f9fe9; background: rgba(33, 42, 62, 1); color: rgba(156, 181, 233, 1); }
+html[data-theme="dark"] .preset-hourly-toggle:focus-within { outline: 2px solid #7699ed; }
 html[data-theme="dark"] .quote-box { background: var(--blue-soft); color: rgba(157, 179, 228, 1); }
 html[data-theme="dark"] .duplicate-warning { background: rgba(56, 48, 30, 1); border: 1px solid rgba(93, 79, 50, 1); color: rgba(242, 215, 170, 1); }
 html[data-theme="dark"] .primary-btn { background: var(--blue); color: #fff; }
@@ -2677,9 +2937,13 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           <div class="source-note" id="storageUsage"></div>
         </section>
         <section class="screen" id="scheduleScreen">
-          <div class="section-head section-head-action">
+          <div class="section-head section-head-action schedule-section-head">
             <div class="section-head-copy"><div class="eyebrow">LESSON SCHEDULE</div>
               <h1>일정보기</h1></div>
+            <button class="icon-btn schedule-view-toggle" id="scheduleViewToggle" type="button" aria-label="한 주 달력 보기로 전환" title="한 주 달력 보기로 전환" aria-pressed="false">
+              <svg id="scheduleCalendarIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9h17M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg>
+              <svg id="scheduleListIcon" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>
+            </button>
           </div>
           <div class="card">
             <div class="schedule-toolbar">
@@ -2783,8 +3047,14 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                     <div class="hint">캘린더에는 표시하지 않고 레슨 상세정보에서만 확인합니다.</div>
                   </div>
                   <div class="field">
-                    <label for="sessionCount">레슨 횟수</label
-                    ><select id="sessionCount"></select>
+                    <label id="sessionCountLabel" for="sessionCountTrigger">레슨 횟수</label>
+                    <div class="session-count-picker" id="sessionCountPicker">
+                      <select id="sessionCount" class="session-count-native" aria-hidden="true" tabindex="-1"></select>
+                      <button class="session-count-trigger" id="sessionCountTrigger" type="button" aria-labelledby="sessionCountLabel sessionCountValue" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="sessionCountValue">1회</span>
+                      </button>
+                      <div class="session-count-menu hidden" id="sessionCountMenu" role="listbox" aria-labelledby="sessionCountLabel"></div>
+                    </div>
                   </div>
                 </div>
                 <div
@@ -3019,17 +3289,18 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           </nav>
 
           <article class="guide-section" id="guide-schedule">
-            <div class="guide-section-head"><div class="guide-section-title"><span class="guide-number">01</span><h2>일정보기 사용법</h2><p>오늘 · 이번 주 일정 확인</p></div><button class="small-btn tutorial-start-btn" type="button" data-tutorial-start="scheduleScreen">튜토리얼</button></div>
+            <div class="guide-section-head"><div class="guide-section-title"><span class="guide-number">01</span><h2>일정보기 사용법</h2><p>오늘 · 이번 주 · 한 주 달력 확인</p></div><button class="small-btn tutorial-start-btn" type="button" data-tutorial-start="scheduleScreen">튜토리얼</button></div>
             <h3>빠른 사용 순서</h3>
             <ol class="guide-steps">
-              <li><b>오늘</b> 또는 <b>이번 주</b>를 선택합니다.</li>
-              <li>시간순 목록에서 레슨을 누르면 상세 정보와 회차별 관리 버튼을 엽니다.</li>
+              <li>제목 옆 보기 아이콘으로 시간순 목록과 한 주 달력을 전환합니다. 목록에서는 <b>오늘</b> 또는 <b>이번 주</b>를 선택합니다.</li>
+              <li>목록이나 달력에서 레슨을 누르면 상세 정보와 회차별 관리 버튼을 엽니다.</li>
               <li>수정·취소·펑크·삭제 중 필요한 작업을 선택하고 확인 창에서 승인합니다.</li>
             </ol>
             <h3>버튼과 기능</h3>
             <dl class="guide-list">
               <div><dt>오늘</dt><dd>오늘 날짜의 레슨만 시간순으로 봅니다.</dd></div>
               <div><dt>이번 주</dt><dd>이번 주 일요일부터 토요일까지 일정을 봅니다.</dd></div>
+              <div><dt>보기 옵션</dt><dd>제목 옆 아이콘으로 기존 시간순 목록과 현재 주의 7일 달력 보기를 번갈아 표시합니다.</dd></div>
               <div><dt>일정 항목</dt><dd>누르면 레슨 상세 정보와 같은 묶음의 전체 회차를 확인합니다. 지난 일정도 다시 열어 관리할 수 있습니다.</dd></div>
               <div><dt>회차 수정</dt><dd>선택한 회차만 수정합니다. 전체 묶음 수정은 한 번에 모든 회차 정보를 편집합니다.</dd></div>
               <div><dt>취소·환불</dt><dd>취소할 회차와 환불액을 입력합니다. 기본 환불액은 배분된 금액을 기준으로 채워지며 수정할 수 있습니다.</dd></div>
@@ -3758,7 +4029,9 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           pendingImport = null,
           searchResults = [],
           searchIndex = 0,
+          searchTerm = "",
           scheduleViewMode = "today",
+          scheduleCalendarView = false,
           groupMode = "member",
           calendarSwipeStart = null,
           suppressCalendarClickUntil = 0,
@@ -4713,15 +4986,62 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             root.appendChild(row);
           });
         }
+        function renderScheduleWeekCalendar(root, range) {
+          const today = new Date(),
+            todayKey = iso(today),
+            sunday = new Date(
+              today.getFullYear(),
+              today.getMonth(),
+              today.getDate() - today.getDay(),
+            ),
+            dates = Array.from(
+              { length: 7 },
+              (_, i) => new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i),
+            ),
+            start = iso(dates[0]),
+            end = iso(dates[6]),
+            rows = lessons
+              .filter((x) => !x.undated && x.date >= start && x.date <= end)
+              .sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || ""))),
+            weekdayNames = ["일", "월", "화", "수", "목", "금", "토"];
+          range.textContent = `${fmtDate(start, false)}~${fmtDate(end, false)} · 한 주`;
+          root.classList.add("schedule-week-calendar");
+          root.innerHTML = dates.map((date) => {
+            const key = iso(date),
+              dayRows = rows.filter((x) => x.date === key),
+              eventMarkup = dayRows.length
+                ? dayRows.map((x) => {
+                    const [color] = eventColor(x);
+                    return `<button type="button" class="schedule-week-event" data-schedule-event-id="${escapeAttr(x.id)}" style="--schedule-event-color:${color}"><span class="schedule-week-event-time">${escapeHtml(x.start || "시간 미입력")}</span><strong>${escapeHtml(x.name || "회원명 미입력")} ${statusBadge(x)}</strong><small>${escapeHtml(categoryDisplay(x))} · ${escapeHtml(x.lessonType || "레슨 유형 미입력")} · ${escapeHtml(x.duration || "레슨 시간 미입력")}</small></button>`;
+                  }).join("")
+                : '<div class="schedule-week-empty">일정 없음</div>';
+            return `<section class="schedule-week-day${key === todayKey ? " today" : ""}"><header class="schedule-week-day-head"><span>${weekdayNames[date.getDay()]}요일</span><strong>${date.getDate()}</strong><small>${date.getMonth() + 1}/${date.getDate()}</small></header><div class="schedule-week-events">${eventMarkup}</div></section>`;
+          }).join("");
+          root.querySelectorAll("[data-schedule-event-id]").forEach((button) => {
+            button.addEventListener("click", () => openDetail(button.dataset.scheduleEventId));
+          });
+        }
         function renderScheduleView() {
           const root = $("#scheduleList"),
             range = $("#scheduleRangeLabel");
           if (!root || !range) return;
+          const viewButton = $("#scheduleViewToggle"),
+            label = scheduleCalendarView ? "목록 보기로 전환" : "한 주 달력 보기로 전환";
+          viewButton.setAttribute("aria-label", label);
+          viewButton.title = label;
+          viewButton.setAttribute("aria-pressed", String(scheduleCalendarView));
+          $("#scheduleCalendarIcon").classList.toggle("hidden", scheduleCalendarView);
+          $("#scheduleListIcon").classList.toggle("hidden", !scheduleCalendarView);
           $$("#scheduleModeToggle button").forEach((button) => {
             const active = button.dataset.scheduleMode === scheduleViewMode;
             button.classList.toggle("active", active);
             button.setAttribute("aria-pressed", String(active));
           });
+          if (scheduleCalendarView) {
+            renderScheduleWeekCalendar(root, range);
+            return;
+          }
+          root.classList.remove("schedule-week-calendar");
           if (scheduleViewMode === "week") {
             const now = new Date(),
               sunday = new Date(
@@ -5403,12 +5723,114 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         function escapeAttr(s) {
           return escapeHtml(s);
         }
+        function syncSessionCountPicker() {
+          const select = $("#sessionCount"),
+            trigger = $("#sessionCountTrigger"),
+            value = $("#sessionCountValue"),
+            menu = $("#sessionCountMenu");
+          if (!select || !trigger || !value || !menu) return;
+          const currentValue = String(select.value || "1");
+          value.textContent = `${currentValue}회`;
+          trigger.disabled = select.disabled;
+          menu.querySelectorAll("[data-session-count]").forEach((option) => {
+            option.setAttribute("aria-selected", String(option.dataset.sessionCount === currentValue));
+          });
+        }
+        function closeSessionCountMenu(returnFocus = false) {
+          const picker = $("#sessionCountPicker"),
+            menu = $("#sessionCountMenu"),
+            trigger = $("#sessionCountTrigger");
+          if (!picker || !menu || !trigger) return;
+          picker.classList.remove("open");
+          menu.classList.add("hidden");
+          trigger.setAttribute("aria-expanded", "false");
+          if (returnFocus) trigger.focus({ preventScroll: true });
+        }
+        function focusSessionCountOption(option) {
+          const menu = $("#sessionCountMenu");
+          if (!menu || !option) return;
+          const top = option.offsetTop,
+            bottom = top + option.offsetHeight;
+          if (top < menu.scrollTop) menu.scrollTop = top;
+          else if (bottom > menu.scrollTop + menu.clientHeight)
+            menu.scrollTop = bottom - menu.clientHeight;
+          option.focus({ preventScroll: true });
+        }
+        function openSessionCountMenu() {
+          const select = $("#sessionCount"),
+            picker = $("#sessionCountPicker"),
+            menu = $("#sessionCountMenu"),
+            trigger = $("#sessionCountTrigger");
+          if (!select || select.disabled || !picker || !menu || !trigger) return;
+          picker.classList.add("open");
+          menu.classList.remove("hidden");
+          trigger.setAttribute("aria-expanded", "true");
+          const selected = menu.querySelector(`[data-session-count="${select.value}"]`);
+          if (selected) focusSessionCountOption(selected);
+        }
+        function chooseSessionCount(value) {
+          const select = $("#sessionCount"),
+            option = Array.from(select.options).find((item) => item.value === value);
+          if (!option || select.disabled) return;
+          const changed = select.value !== value;
+          select.value = value;
+          syncSessionCountPicker();
+          closeSessionCountMenu(true);
+          if (changed) select.dispatchEvent(new Event("change", { bubbles: true }));
+        }
         function initCount() {
-          const sel = $("#sessionCount");
+          const sel = $("#sessionCount"),
+            picker = $("#sessionCountPicker"),
+            trigger = $("#sessionCountTrigger"),
+            menu = $("#sessionCountMenu");
           sel.innerHTML = Array.from(
             { length: 20 },
             (_, i) => `<option value="${i + 1}">${i + 1}회</option>`,
           ).join("");
+          menu.innerHTML = Array.from(
+            { length: sel.options.length },
+            (_, i) => `<button type="button" class="session-count-option" role="option" tabindex="-1" data-session-count="${i + 1}" aria-selected="${i === 0}">${i + 1}회</button>`,
+          ).join("");
+          trigger.addEventListener("click", () => {
+            if (menu.classList.contains("hidden")) openSessionCountMenu();
+            else closeSessionCountMenu();
+          });
+          trigger.addEventListener("keydown", (event) => {
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+            event.preventDefault();
+            openSessionCountMenu();
+          });
+          menu.addEventListener("click", (event) => {
+            const option = event.target.closest("[data-session-count]");
+            if (option) chooseSessionCount(option.dataset.sessionCount);
+          });
+          menu.addEventListener("keydown", (event) => {
+            const options = [...menu.querySelectorAll("[data-session-count]")],
+              index = options.indexOf(document.activeElement);
+            let next = index;
+            if (event.key === "ArrowDown") next = Math.min(options.length - 1, index + 1);
+            else if (event.key === "ArrowUp") next = Math.max(0, index - 1);
+            else if (event.key === "Home") next = 0;
+            else if (event.key === "End") next = options.length - 1;
+            else if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              closeSessionCountMenu(true);
+              return;
+            } else return;
+            event.preventDefault();
+            focusSessionCountOption(options[next]);
+          });
+          picker.addEventListener("focusout", () => {
+            window.setTimeout(() => {
+              if (!picker.contains(document.activeElement)) closeSessionCountMenu();
+            }, 0);
+          });
+          document.addEventListener("pointerdown", (event) => {
+            if (!picker.contains(event.target)) closeSessionCountMenu();
+          });
+          sel.addEventListener("change", syncSessionCountPicker);
+          syncSessionCountPicker();
         }
         function allowedMinutesForHour(hour, duration) {
           if (!hour) return [];
@@ -5551,6 +5973,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               setRowTime(row, "");
           }
           updateDateSummary();
+          syncSessionCountPicker();
         }
         function shortDate(date) {
           if (!date) return "날짜 선택";
@@ -5565,15 +5988,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         function openSessionDatePicker(row) {
           activeDateRow = row;
           const idx = Number(row.dataset.index),
-            vals = sessionValues(),
-            current = vals[idx]?.date,
-            other = vals.find((v, i) => i !== idx && v.date)?.date,
-            focusDate = current || other || START;
-          datePickerMonth = new Date(
-            Number(focusDate.slice(0, 4)),
-            Number(focusDate.slice(5, 7)) - 1,
-            1,
-          );
+            today = new Date();
+          datePickerMonth = new Date(today.getFullYear(), today.getMonth(), 1);
           $("#datePickerHeading").textContent = `${idx + 1}회차 날짜 선택`;
           $("#datePickerBackdrop").classList.add("open");
           renderDatePicker();
@@ -6359,8 +6775,8 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           scheduleScreen: {
             title: "일정보기",
             steps: [
-              ["오늘 또는 이번 주", "위쪽 버튼으로 오늘 일정과 이번 주 일정을 바꿉니다.", "#scheduleModeToggle"],
-              ["시간순 일정 목록", "목록은 날짜와 시작 시간순입니다. 레슨 항목을 눌러 상세 정보를 엽니다.", "#scheduleList .event-row, #scheduleList .empty, #scheduleList"],
+              ["보기 옵션", "제목 옆 아이콘으로 목록과 한 주 달력을 전환합니다. 목록 보기에서는 오늘 또는 이번 주 범위를 선택합니다.", "#scheduleViewToggle"],
+              ["시간순 목록 또는 한 주 달력", "원하는 보기에서 레슨 항목을 눌러 상세 정보를 엽니다.", "#scheduleList .event-row, #scheduleList .schedule-week-day, #scheduleList .empty, #scheduleList"],
               ["회차별 관리", "묶음 안에서 회차 하나씩 수정·취소·환불·펑크·삭제할 수 있습니다.", "#scheduleList .event-row, #scheduleList .empty, #scheduleList"],
               ["전체 묶음 관리", "상세 화면의 묶음 수정·삭제는 함께 등록한 모든 회차에 적용됩니다. 확인 창에서 범위를 확인하세요.", "#scheduleList .event-row, #scheduleList .empty, #scheduleList"],
               ["완료 일정", "날짜가 지나면 자동 완료됩니다. 완료 일정도 다시 열어 수정·취소·펑크·삭제할 수 있습니다.", "#scheduleRangeLabel"],
@@ -6648,7 +7064,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
             row.innerHTML = `<div class="package-session-copy"><strong>${sessionNo}회 · ${escapeHtml(when)}</strong><small>${escapeHtml(x.lessonType || "레슨 유형 미입력")} · ${escapeHtml(x.duration || "레슨 시간 미입력")} · ${escapeHtml(status)}</small><small>실제 입금 ${won(x.paid)} · 취소 환불 ${won(refund)}${x.note ? ` · ${escapeHtml(x.note)}` : ""}</small></div>`;
             if (x.sessionNote) {
               const note = document.createElement("small");
-              note.textContent = `회차 비고: ${x.sessionNote}`;
+              note.textContent = `회차별 상세정보: ${x.sessionNote}`;
               row.querySelector(".package-session-copy").appendChild(note);
             }
             actions.className = "package-session-actions";
@@ -6735,13 +7151,13 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
               ["환불 차감 후", won(gross - refund)],
               ["시간당 실제 입금", durationHours(x.duration) ? won(gross / durationHours(x.duration)) : "계산 불가"],
               ["견적 참고액", q],
-              ["공통 비고", x.note || "없음"],
-              ["회차 비고", x.sessionNote || "없음"],
+              ["비고", x.note || "없음"],
+              ["회차별 상세정보", x.sessionNote || "없음"],
             ];
           $("#detailGrid").innerHTML = rows
             .map(
               (r, i) =>
-                `<div class="detail-item ${["공통 비고", "회차 비고"].includes(r[0]) ? "wide" : ""}"><span>${r[0]}</span><strong>${escapeHtml(r[1])}</strong></div>`,
+                `<div class="detail-item ${["비고", "회차별 상세정보"].includes(r[0]) ? "wide" : ""}"><span>${r[0]}</span><strong>${escapeHtml(r[1])}</strong></div>`,
             )
             .join("");
           renderPackageSessions(x);
@@ -6933,14 +7349,21 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           if (activeLessonId)
             requestPackageAction("delete-package", activeLessonId);
         }
-        function search() {
+        function search(advanceIfSame = false) {
           const term = norm($("#searchInput").value);
           if (!term) {
             searchResults = [];
+            searchIndex = 0;
+            searchTerm = "";
             $("#searchCount").textContent = "";
             $("#searchNext").classList.add("hidden");
             return;
           }
+          if (advanceIfSame && term === searchTerm && searchResults.length) {
+            jumpSearch(searchIndex + 1);
+            return;
+          }
+          searchTerm = term;
           searchResults = lessons
             .filter((x) => lessonMatchesSearch(x, term))
             .sort((a, b) =>
@@ -7449,9 +7872,14 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         $("#tutorialBackdrop").addEventListener("click", (event) => {
           if (event.target === $("#tutorialBackdrop")) closeTutorial();
         });
+        $("#scheduleViewToggle").addEventListener("click", () => {
+          scheduleCalendarView = !scheduleCalendarView;
+          renderScheduleView();
+        });
         $$("#scheduleModeToggle button").forEach((button) =>
           button.addEventListener("click", () => {
             scheduleViewMode = button.dataset.scheduleMode;
+            scheduleCalendarView = false;
             renderScheduleView();
           }),
         );
@@ -7644,7 +8072,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         $("#searchInput").addEventListener("keydown", (e) => {
           if (e.key === "Enter") {
             e.preventDefault();
-            search();
+            search(true);
           }
         });
         $("#searchInput").addEventListener("input", () => {
