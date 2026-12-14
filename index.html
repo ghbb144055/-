@@ -753,6 +753,18 @@
         outline: 2px solid #7699ed;
         outline-offset: 2px;
       }
+      .preset-price-toggles { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+      .preset-hourly-toggle {
+        display: inline-flex; align-items: center; gap: 5px; min-height: 27px; padding: 0 9px;
+        border: 1px solid #dce2ec; border-radius: 999px; background: #fff; color: #536176;
+        font-size: 11px; font-weight: 800; white-space: nowrap; cursor: pointer;
+      }
+      .preset-hourly-toggle.active { border-color: #7f9fe9; background: #dce7ff; color: #234b9c; }
+      .preset-price-label-row .preset-hourly-toggle { display: inline-flex; margin: 0; }
+      .preset-price-label-row .preset-hourly-toggle input {
+        flex: 0 0 13px; width: 13px; height: 13px; min-height: 13px; margin: 0; padding: 0;
+        border: 0; border-radius: 3px; background: transparent; accent-color: #3868dc;
+      }
       .quote-box {
         padding: 13px 14px;
         border-radius: 13px;
@@ -3183,14 +3195,14 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             </div>
             <div class="field">
               <label for="presetDuration">레슨 시간</label>
-              <input id="presetDuration" list="durationOptionList" placeholder="예: 2시간, 7시간, 마스터케어6 (선택)" />
+              <input id="presetDuration" list="durationOptionList" placeholder="예: 7시간, 마스터케어6 (선택)" />
               <div class="preset-duration-choices" aria-label="빠른 레슨시간 선택">
                 <button type="button" data-preset-duration="1시간">1시간</button>
                 <button type="button" data-preset-duration="2시간">2시간</button>
                 <button type="button" data-preset-duration="3시간">3시간</button>
                 <button type="button" data-preset-duration="4시간">4시간</button>
               </div>
-              <div class="hint">1~4시간은 버튼으로 선택하고, 그 외 시간은 직접 입력하세요.</div>
+              <div class="hint">자주 쓰는 1~4시간은 버튼으로 선택하고, 5·6시간은 입력칸의 추천 목록에서 선택하세요.</div>
             </div>
             <div class="field">
               <label for="presetMemberName">회원명</label>
@@ -3199,7 +3211,10 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             <div class="field">
               <div class="preset-price-label-row">
                 <label for="presetPrice" id="presetPriceLabel">가격 기준 · 회당 가격</label>
-                <button class="preset-per-person-toggle" type="button" id="presetPerPersonToggle" aria-pressed="false">인당가격</button>
+                <div class="preset-price-toggles">
+                  <button class="preset-per-person-toggle" type="button" id="presetPerPersonToggle" aria-pressed="false">인당가격</button>
+                  <label class="preset-hourly-toggle hidden" id="presetHourlyField"><input type="checkbox" id="presetHourlyToggle" />시간당 가격</label>
+                </div>
               </div>
               <input id="presetPrice" inputmode="numeric" autocomplete="off" placeholder="회당 금액 (선택)" />
               <div class="hint" id="presetPriceModeHint" role="status" aria-live="polite">입력한 금액은 레슨 1회 전체의 회당 가격입니다.</div>
@@ -3611,7 +3626,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           외주: ["#c38c43", "#fff4df"],
           기타: ["#748096", "#eef1f5"],
         };
-        const hoursList = ["1시간", "2시간", "3시간", "4시간"];
+        const hoursList = ["1시간", "2시간", "3시간", "4시간", "5시간", "6시간"];
         // 배포용 기본 파일에는 특정 사용자에게만 해당하는 단가표를 포함하지 않습니다.
         const rates = {};
         const $ = (s) => document.querySelector(s),
@@ -3739,11 +3754,12 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           renderCategorySelect(value);
         }
         function presetLabel(p) {
-          const parts = [p.category, p.lessonType, p.duration ? durationDisplay(p.duration) : ""].filter(Boolean);
+          const parts = [p.category, p.lessonType, p.duration ? durationDisplay(p.duration) : ""].filter(Boolean),
+            unitLabel = p.hourlyRate ? "시간당" : "회당";
           parts.push(p.price != null
             ? (p.priceMode === "perPerson" && p.personPrice != null
-              ? `인당 ${won(p.personPrice)} × ${presetPersonCount(p.lessonType) ?? 1}명 → 회당 ${won(p.price)}`
-              : `회당 ${won(p.price)}`)
+              ? `인당 ${won(p.personPrice)}${p.hourlyRate ? "/시간" : ""} × ${presetPersonCount(p.lessonType) ?? 1}명 → ${unitLabel} ${won(p.price)}`
+              : `${unitLabel} ${won(p.price)}`)
             : "가격 기준 없음");
           return parts.join(" · ");
         }
@@ -3753,25 +3769,36 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         }
         function updatePresetPriceModeUi() {
           const button = $("#presetPerPersonToggle"),
-            hint = $("#presetPriceModeHint");
+            hint = $("#presetPriceModeHint"),
+            hourlyToggle = $("#presetHourlyToggle"),
+            hourlyField = $("#presetHourlyField");
           if (!button || !hint) return;
           const perPerson = button.getAttribute("aria-pressed") === "true",
+            hourlyAvailable = $("#presetDuration").value.trim() === "1시간",
+            hourly = hourlyAvailable && !!hourlyToggle?.checked,
             type = $("#presetLessonType").value.trim(),
             match = type.match(/^\d+\s*:\s*(\d+)$/),
             people = match ? Math.max(1, Number(match[1]) || 1) : 1,
             priceRaw = digits($("#presetPrice").value);
+          hourlyField?.classList.toggle("hidden", !hourlyAvailable);
+          hourlyField?.classList.toggle("active", !!hourlyToggle?.checked);
           button.classList.toggle("active", perPerson);
           $("#presetPriceLabel").textContent = perPerson ? "가격 기준 · 인당 가격" : "가격 기준 · 회당 가격";
-          $("#presetPrice").placeholder = perPerson ? "인당 금액 (선택)" : "회당 금액 (선택)";
-          if (!perPerson) {
+          $("#presetPrice").placeholder = perPerson ? (hourly ? "인당 시간당 금액 (선택)" : "인당 금액 (선택)") : (hourly ? "시간당 금액 (선택)" : "회당 금액 (선택)");
+          if (!perPerson && !hourly) {
             hint.textContent = "입력한 금액은 레슨 1회 전체의 회당 가격입니다.";
+          } else if (!perPerson && hourly) {
+            hint.textContent = "입력한 금액은 1시간 기준 가격입니다. 2시간 이상은 시간당 가격 × 레슨시간으로 계산합니다.";
           } else if (!match) {
-            hint.textContent = "레슨 유형을 1:3처럼 입력하면 인원수만큼 곱합니다. 현재 유형은 ×1로 계산됩니다.";
+            hint.textContent = hourly
+              ? "인당 1시간 가격을 입력합니다. 레슨 유형에 인원수(예: 1:3)를 쓰면 인원수와 레슨시간을 곱합니다."
+              : "레슨 유형을 1:3처럼 입력하면 인원수만큼 곱합니다. 현재 유형은 ×1로 계산됩니다.";
           } else {
-            const amount = priceRaw ? Number(priceRaw) : null;
+            const amount = priceRaw ? Number(priceRaw) : null,
+              base = hourly ? "시간당" : "회당";
             hint.textContent = amount == null
-              ? `${type} 기준 · 입력한 인당 금액 × ${people}명 = 회당 가격`
-              : `${type} 기준 · 인당 ${won(amount)} × ${people}명 = 회당 ${won(amount * people)}`;
+              ? `${type} 기준 · 입력한 인당 금액 × ${people}명 = ${base} 가격${hourly ? " · 선택한 레슨시간만큼 곱합니다." : ""}`
+              : `${type} 기준 · 인당 ${won(amount)} × ${people}명 = ${base} ${won(amount * people)}${hourly ? " · 선택한 레슨시간만큼 곱합니다." : ""}`;
           }
         }
         function durationDisplay(value) {
@@ -3914,15 +3941,28 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             String(b.updatedAt || b.createdAt || "").localeCompare(
               String(a.updatedAt || a.createdAt || ""),
             );
-          const matches = (categoryKey) => presets
+          const matches = (categoryKey, targetDuration) => presets
             .filter((x) =>
               norm(x.category) === categoryKey &&
               String(x.lessonType || "").trim() === String(type).trim() &&
-              String(x.duration || "").trim() === String(duration).trim() &&
+              String(x.duration || "").trim() === String(targetDuration).trim() &&
               x.price != null && Number(x.price) >= 0,
             )
             .sort(latest);
-          return matches(norm(category))[0] || matches("all")[0] || null;
+          const resolveCategory = (categoryKey) => {
+            const exact = matches(categoryKey, duration)[0];
+            if (exact) return exact;
+            const hours = durationHours(duration);
+            if (!hours) return null;
+            const hourly = presets
+              .filter((x) => norm(x.category) === categoryKey &&
+                String(x.lessonType || "").trim() === String(type).trim() &&
+                String(x.duration || "").trim() === "1시간" &&
+                x.hourlyRate && x.price != null && Number(x.price) >= 0)
+              .sort(latest)[0];
+            return hourly ? { ...hourly, price: Number(hourly.price) * hours, appliedHourlyRate: true } : null;
+          };
+          return resolveCategory(norm(category)) || resolveCategory("all") || null;
         }
         function quoteRate(category, type, duration, count) {
           const savedRule = matchingPriceRule(category, type, duration);
@@ -3982,10 +4022,13 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           return presets.filter((x) => x.lessonType && x.duration && x.price != null);
         }
         function regularPrice(type, duration) {
-          const rule = pricedPresets()
-            .filter((x) => norm(x.category) === "정상가" && x.lessonType.trim() === type && x.duration.trim() === duration)
-            .sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")))[0];
-          return rule ? Number(rule.price) : null;
+          const latest = (a, b) => String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || "")),
+            rules = pricedPresets().filter((x) => norm(x.category) === "정상가" && x.lessonType.trim() === type),
+            exact = rules.filter((x) => x.duration.trim() === duration).sort(latest)[0];
+          if (exact) return Number(exact.price);
+          const hourly = rules.filter((x) => x.duration.trim() === "1시간" && x.hourlyRate).sort(latest)[0],
+            hours = durationHours(duration);
+          return hourly && hours ? Number(hourly.price) * hours : null;
         }
         function quoteCategories() {
           const rules = pricedPresets().filter((x) => norm(x.category) !== "정상가"),
@@ -4073,9 +4116,13 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             usable = pricedPresets().filter((x) => [norm(category), "all"].includes(norm(x.category)));
           fillSelect($("#qType"), [...new Set(usable.map((x) => x.lessonType.trim()))].sort());
           const type = $("#qType").value;
+          const typeRules = usable.filter((x) => x.lessonType.trim() === type),
+            durations = new Set(typeRules.map((x) => x.duration.trim()));
+          if (typeRules.some((x) => x.duration.trim() === "1시간" && x.hourlyRate))
+            hoursList.forEach((duration) => durations.add(duration));
           fillSelect(
             $("#qDuration"),
-            [...new Set(usable.filter((x) => x.lessonType.trim() === type).map((x) => x.duration.trim()))].sort((a, b) => durationHours(a) - durationHours(b)),
+            [...durations].sort((a, b) => durationHours(a) - durationHours(b)),
             durationDisplay,
           );
           const q = currentQuote();
@@ -4674,8 +4721,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           $("#presetTitle").textContent = fromSettings ? (preset ? "회원 구분 견적 기준 수정" : "회원 구분 견적 기준 추가") : (preset ? "견적 기준 수정" : "새 회원 구분·견적 기준 저장");
           $("#savePresetBtn").textContent = preset ? "기준 수정 저장" : "기준 저장";
           $("#presetHint").textContent = fromSettings
-            ? "회원 구분·레슨 유형·시간·회원명·가격·팀 전화번호를 함께 수정할 수 있습니다. 인당가격 선택 시 레슨 유형의 인원수를 곱해 회당 가격으로 저장합니다."
-            : "회원 구분만 필수입니다. all을 입력하면 모든 회원 구분에 공통 적용됩니다. 인당가격 선택 시 레슨 유형의 인원수를 곱해 회당 가격으로 저장하며, 실제 입금액과는 별도로 견적 참고에만 사용합니다.";
+            ? "회원 구분·레슨 유형·시간·회원명·가격·팀 전화번호를 함께 수정할 수 있습니다. 1시간 단가로 설정하면 레슨시간에 비례해 계산합니다."
+            : "회원 구분만 필수입니다. all을 입력하면 모든 회원 구분에 공통 적용됩니다. 인당가격은 레슨 인원수만큼 곱합니다. 1시간 단가로 설정하면 선택한 레슨시간에 비례해 계산하며, 실제 입금액과는 별도로 견적 참고에만 사용합니다.";
           $("#presetCategory").value = preset?.category || (fromSettings ? categoryOriginKey : isCommonCategory($("#category").value) ? "" : $("#category").value) || "";
           $("#presetLessonType").value = preset?.lessonType || (fromSettings ? "" : $("#lessonType").value) || "";
           $("#presetDuration").value = preset?.duration || (fromSettings ? "" : $("#defaultDuration").value) || "";
@@ -4683,6 +4730,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           const inputPrice = perPerson ? preset?.personPrice : preset?.price;
           $("#presetPrice").value = inputPrice != null ? Number(inputPrice).toLocaleString("ko-KR") : "";
           $("#presetPerPersonToggle").setAttribute("aria-pressed", String(perPerson));
+          $("#presetHourlyToggle").checked = !!preset?.hourlyRate;
           $("#presetTeamPhone").value = preset?.teamPhone || (fromSettings ? "" : $("#teamPhone").value) || "";
           updatePresetPriceModeUi();
           $("#presetBackdrop").classList.add("open");
@@ -4708,6 +4756,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           }
           const priceRaw = digits($("#presetPrice").value),
             perPerson = $("#presetPerPersonToggle").getAttribute("aria-pressed") === "true",
+            hourlyRate = $("#presetHourlyToggle").checked && $("#presetDuration").value.trim() === "1시간",
             lessonType = $("#presetLessonType").value.trim(),
             personCount = perPerson ? presetPersonCount(lessonType) : 1;
           if (perPerson && priceRaw && personCount == null) {
@@ -4729,6 +4778,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               price: priceRaw ? Number(priceRaw) * personCount : null,
               priceMode: perPerson ? "perPerson" : "perSession",
               personPrice: perPerson && priceRaw ? Number(priceRaw) : null,
+              hourlyRate,
               teamPhone: formatPhone($("#presetTeamPhone").value),
               createdAt: existing?.createdAt || now,
               updatedAt: now,
@@ -7455,10 +7505,14 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           updatePresetPriceModeUi();
         });
         $("#presetLessonType").addEventListener("input", updatePresetPriceModeUi);
+        $("#presetDuration").addEventListener("input", updatePresetPriceModeUi);
+        $("#presetDuration").addEventListener("change", updatePresetPriceModeUi);
+        $("#presetHourlyToggle").addEventListener("change", updatePresetPriceModeUi);
         $$('[data-preset-duration]').forEach((button) =>
           button.addEventListener("click", () => {
             const input = $("#presetDuration");
             input.value = button.dataset.presetDuration;
+            updatePresetPriceModeUi();
             input.focus();
           }),
         );
