@@ -4238,20 +4238,18 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           const q = currentQuote();
           if (!q) return;
           const selectedRowName = q.category === "all" ? "공통" : q.category,
-            rangeLow = q.normal == null ? null : Math.min(q.total, q.normal),
-            rangeHigh = q.normal == null ? null : Math.max(q.total, q.normal),
-            hasIntermediate = q.normal != null && rangeLow !== rangeHigh && names.some((name) => {
+            hasCheaper = q.normal != null && names.some((name) => {
               const rule = matchingPriceRule(name, q.type, q.duration);
               if (!rule) return false;
               const rowName = name === "all" ? "공통" : name,
                 total = Number(rule.price) * q.count;
-              return norm(rowName) !== norm(selectedRowName) && total > rangeLow && total < rangeHigh;
+              return norm(rowName) !== norm(selectedRowName) && total < q.total;
             });
           const foldButton = $("#qTableFold");
-          foldButton.classList.toggle("hidden", !hasIntermediate);
+          foldButton.classList.toggle("hidden", !hasCheaper);
           foldButton.setAttribute("aria-expanded", String(!quoteIntermediateCollapsed));
-          foldButton.setAttribute("aria-label", quoteIntermediateCollapsed ? "중간 견적 펼치기" : "중간 견적 접기");
-          foldButton.title = quoteIntermediateCollapsed ? "중간 견적 펼치기" : "중간 견적 접기";
+          foldButton.setAttribute("aria-label", quoteIntermediateCollapsed ? "더 저렴한 견적 펼치기" : "더 저렴한 견적 접기");
+          foldButton.title = quoteIntermediateCollapsed ? "더 저렴한 견적 펼치기" : "더 저렴한 견적 접기";
           const people = presetPersonCount(q.type) || 1;
           $("#qMetrics").innerHTML = [
             q.normal != null ? quoteMetric("정상가", won(q.normal)) : "",
@@ -4266,8 +4264,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             .map((x) => ({ name: x.name === "all" ? "공통" : x.name, total: Number(x.rule.price) * q.count }))
             .sort((a, b) => a.total - b.total);
           if (q.normal != null) rows.unshift({ name: "정상가", total: q.normal, regular: true });
-          const displayedRows = quoteIntermediateCollapsed && hasIntermediate
-            ? rows.filter((x) => x.regular || norm(x.name) === norm(selectedRowName) || x.total <= rangeLow || x.total >= rangeHigh)
+          const displayedRows = quoteIntermediateCollapsed && hasCheaper
+            ? rows.filter((x) => x.regular || norm(x.name) === norm(selectedRowName) || x.total >= q.total)
             : rows;
           $("#qTableNote").textContent = `${q.type} · ${durationDisplay(q.duration)} · ${q.count}회 기준`;
           $("#qTable").innerHTML = displayedRows
