@@ -2210,7 +2210,234 @@
         .nav-btn { font-size: 9px; }
         .nav-btn .nav-icon { font-size: 16px; }
       }
+    
+      /* ===== 견적 계산기 · 접는 설명서 탭 ===== */
+      .bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)) 26px; }
+      .bottom-nav.manual-open { grid-template-columns: repeat(5, minmax(0, 1fr)) 26px minmax(0, 1fr); }
+      .bottom-nav:not(.manual-open) .manual-tab { display: none; }
+      .manual-tab span { white-space: nowrap; letter-spacing: -0.04em; }
+      .nav-more { border: 0; background: none; color: var(--muted); font-size: 22px; padding: 0; }
+      .quote-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+      .quote-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+      .quote-card h2 { margin: 0 0 8px; font-size: 17px; }
+      .quote-empty { text-align: center; color: var(--muted); font-size: 13px; line-height: 1.8; }
+      .quote-grid, .quote-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .quote-grid label { font-size: 12px; font-weight: 800; }
+      .quote-grid select { display: block; width: 100%; height: 44px; margin-top: 6px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); }
+      .quote-metrics { margin: 16px 0 12px; }
+      .quote-metric { border: 1px solid var(--line); border-radius: 13px; padding: 12px; }
+      .quote-metric small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 5px; }
+      .quote-metric strong { font-size: 17px; }
+      .quote-metric.primary { background: var(--blue-soft); }
+      .quote-metric.primary strong { color: var(--blue); }
+      .quote-metric.discount strong { color: var(--red); }
+      .quote-add { width: 100%; min-height: 44px; }
+      .quote-note { margin: 0 0 6px; color: var(--muted); font-size: 12px; }
+      .quote-line { display: flex; align-items: center; gap: 10px; padding: 11px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
+      .quote-line > span:first-child { flex: 1; min-width: 0; font-weight: 750; }
+      .quote-line > span:nth-child(2) { text-align: right; }
+      .quote-line small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; margin-top: 3px; }
+      .quote-line.selected { background: var(--blue-soft); }
+      .quote-line.total { border-bottom: 0; }
+      .quote-line.total strong { font-size: 20px; color: var(--blue); }
+      .quote-remove { border: 0; background: none; color: var(--red); font-size: 20px; }
+
+/* ===== 다크모드 ===== */
+html[data-theme="dark"] { color-scheme: dark; --ink: #e8edf7; --muted: #99a5bc; --line: #2b3549; --paper: #171e2c; --bg: #0e131d; --blue: #5b86ec; --blue-soft: #1c2947; --shadow: 0 14px 38px rgba(0, 0, 0, 0.35); }
+html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+html[data-theme="dark"] .brandmark { background: linear-gradient(145deg, #4679eb, #274da9); color: #fff; }
+html[data-theme="dark"] .brandtext small { color: var(--muted); }
+html[data-theme="dark"] .icon-btn, html[data-theme="dark"] .quiet-btn { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); color: var(--ink); }
+html[data-theme="dark"] .eyebrow { color: var(--blue); }
+html[data-theme="dark"] .hero p { color: var(--muted); }
+html[data-theme="dark"] .summary-card { background: rgba(28, 32, 41, 1); border: 1px solid var(--line); }
+html[data-theme="dark"] .summary-card-action:hover { border-color: rgba(46, 57, 85, 1); }
+html[data-theme="dark"] .summary-card-action:focus-visible { outline: 3px solid #3868dc55; }
+html[data-theme="dark"] .summary-label { color: var(--muted); }
+html[data-theme="dark"] .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+html[data-theme="dark"] .month-btn { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); color: var(--ink); }
+html[data-theme="dark"] .search-wrap.open input { border: 1px solid var(--line); }
+html[data-theme="dark"] .search-nav { color: var(--muted); }
+html[data-theme="dark"] .small-btn { background: rgba(28, 32, 41, 1); border: 1px solid var(--line); }
+html[data-theme="dark"] .weekdays { border-bottom: 1px solid var(--line); }
+html[data-theme="dark"] .weekday { color: var(--muted); }
+html[data-theme="dark"] .weekday:first-child { color: var(--red); }
+html[data-theme="dark"] .weekday:last-child { color: rgba(124, 166, 228, 1); }
+html[data-theme="dark"] .day { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+html[data-theme="dark"] .day:hover { background: rgba(26, 32, 48, 1); }
+html[data-theme="dark"] .day.outside { background: rgba(28, 37, 47, 1); color: #c4cbd6; }
+html[data-theme="dark"] .day.outside .daynum { color: #c5ccd7; }
+html[data-theme="dark"] .day.selected { background: rgba(28, 35, 52, 1); }
+html[data-theme="dark"] .day.today { background: rgba(51, 47, 27, 1); }
+html[data-theme="dark"] .day.sunday .daynum { color: var(--red); }
+html[data-theme="dark"] .day.saturday .daynum { color: rgba(127, 169, 228, 1); }
+html[data-theme="dark"] .day.holiday .daynum { color: #fff; background: var(--red); }
+html[data-theme="dark"] .day.adjacent-month { background: rgba(34, 39, 51, 1); }
+html[data-theme="dark"] .day.adjacent-month .daynum { color: rgba(151, 165, 186, 1) !important; }
+html[data-theme="dark"] .day.adjacent-month.holiday .daynum { color: rgba(198, 158, 161, 1) !important; background: rgba(61, 35, 37, 1); }
+html[data-theme="dark"] .holiday-label { color: var(--red); }
+html[data-theme="dark"] .event-chip { border-left: 3px solid var(--event-color); background: var(--event-bg); color: rgba(197, 208, 225, 1); }
+html[data-theme="dark"] .more-events { color: var(--muted); }
+html[data-theme="dark"] .calendar-foot { color: var(--muted); }
+html[data-theme="dark"] .selected-day { background: rgba(25, 31, 47, 1); border: 1px solid var(--line); }
+html[data-theme="dark"] .event-row { background: rgba(28, 32, 41, 1); border: 1px solid var(--line); }
+html[data-theme="dark"] .event-row:hover { border-color: rgba(46, 57, 85, 1); }
+html[data-theme="dark"] .event-info small { color: var(--muted); }
+html[data-theme="dark"] .empty { color: var(--muted); }
+html[data-theme="dark"] .section-head p { color: var(--muted); }
+html[data-theme="dark"] .schedule-toolbar p { color: var(--muted); }
+html[data-theme="dark"] .form-section { border-bottom: 1px solid var(--line); }
+html[data-theme="dark"] .form-title span { color: var(--muted); }
+html[data-theme="dark"] .field label { color: rgba(179, 189, 205, 1); }
+html[data-theme="dark"] .field input, html[data-theme="dark"] .field select, html[data-theme="dark"] .field textarea { border: 1px solid rgba(38, 51, 71, 1); background: rgba(28, 32, 41, 1); color: var(--ink); }
+html[data-theme="dark"] .field input:focus, html[data-theme="dark"] .field select:focus, html[data-theme="dark"] .field textarea:focus { border-color: #7699ed; }
+html[data-theme="dark"] .session-entry { background: rgba(26, 29, 48, 1); border: 1px solid rgba(31, 40, 58, 1); }
+html[data-theme="dark"] .session-number { color: var(--blue); }
+html[data-theme="dark"] .hint { color: var(--muted); }
+html[data-theme="dark"] .preset-duration-choices button { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); color: var(--ink); }
+html[data-theme="dark"] .preset-duration-choices button:hover { border-color: rgba(54, 67, 101, 1); background: rgba(27, 33, 50, 1); }
+html[data-theme="dark"] .preset-per-person-toggle { border: 1px solid rgba(38, 51, 71, 1); background: rgba(28, 32, 41, 1); color: rgba(179, 189, 205, 1); }
+html[data-theme="dark"] .preset-per-person-toggle:hover { border-color: rgba(54, 67, 101, 1); }
+html[data-theme="dark"] .preset-per-person-toggle.active { border-color: #7f9fe9; background: rgba(33, 42, 62, 1); color: rgba(156, 181, 233, 1); }
+html[data-theme="dark"] .preset-per-person-toggle:focus-visible { outline: 2px solid #7699ed; }
+html[data-theme="dark"] .quote-box { background: var(--blue-soft); color: rgba(157, 179, 228, 1); }
+html[data-theme="dark"] .duplicate-warning { background: rgba(56, 48, 30, 1); border: 1px solid rgba(93, 79, 50, 1); color: rgba(242, 215, 170, 1); }
+html[data-theme="dark"] .primary-btn { background: var(--blue); color: #fff; }
+html[data-theme="dark"] .secondary-btn { background: rgba(31, 40, 58, 1); color: var(--ink); }
+html[data-theme="dark"] .danger-btn { background: rgba(52, 28, 28, 1); color: rgba(219, 144, 149, 1); }
+html[data-theme="dark"] .mode-pill { color: var(--blue); background: rgba(29, 37, 54, 1); }
+html[data-theme="dark"] .summary-search input { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); color: var(--ink); }
+html[data-theme="dark"] .summary-search input:focus { border-color: #7699ed; }
+html[data-theme="dark"] .summary-search-status { color: var(--muted); }
+html[data-theme="dark"] .segmented { background: rgba(31, 40, 58, 1); }
+html[data-theme="dark"] .segmented button { color: var(--muted); }
+html[data-theme="dark"] .segmented button.active { background: rgba(28, 32, 41, 1); color: var(--blue); }
+html[data-theme="dark"] .member-admin-row { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); }
+html[data-theme="dark"] .member-admin-copy small { color: var(--muted); }
+html[data-theme="dark"] .member-admin-edit { border: 1px solid rgba(39, 48, 73, 1); background: rgba(27, 33, 51, 1); color: rgba(152, 175, 221, 1); }
+html[data-theme="dark"] .member-admin-delete { border: 1px solid rgba(81, 44, 47, 1); background: rgba(49, 26, 26, 1); color: rgba(220, 148, 156, 1); }
+html[data-theme="dark"] .member-card { background: rgba(28, 32, 41, 1); border: 1px solid var(--line); }
+html[data-theme="dark"] .member-card:hover { border-color: rgba(46, 57, 85, 1); }
+html[data-theme="dark"] .member-sub { color: var(--muted); }
+html[data-theme="dark"] .member-total { color: rgba(155, 180, 232, 1); }
+html[data-theme="dark"] .member-metrics { border-top: 1px solid rgba(33, 40, 54, 1); color: var(--muted); }
+html[data-theme="dark"] .member-metrics b { color: var(--ink); }
+html[data-theme="dark"] .bottom-nav { background: rgba(28, 32, 41, 0.94); border: 1px solid rgba(36, 47, 67, 1); }
+html[data-theme="dark"] .nav-btn { color: rgba(158, 170, 190, 1); }
+html[data-theme="dark"] .nav-btn.active { color: var(--blue); background: rgba(29, 36, 53, 1); }
+html[data-theme="dark"] .modal-backdrop { background: #17223666; }
+html[data-theme="dark"] .modal { background: rgba(28, 32, 41, 1); }
+html[data-theme="dark"] .close-btn { background: rgba(33, 40, 54, 1); }
+html[data-theme="dark"] .modal-sub { color: var(--muted); }
+html[data-theme="dark"] .json-paste-area { border: 1px solid var(--line); background: rgba(25, 31, 47, 1); color: var(--ink); }
+html[data-theme="dark"] .json-paste-area:focus { border-color: #7699ed; }
+html[data-theme="dark"] .detail-item { border-bottom: 1px solid rgba(33, 40, 54, 1); }
+html[data-theme="dark"] .detail-item span { color: var(--muted); }
+html[data-theme="dark"] .small-note { color: rgba(155, 169, 188, 1); }
+html[data-theme="dark"] .toast { background: #19263b; color: #fff; }
+html[data-theme="dark"] .package-results-head { color: var(--ink); }
+html[data-theme="dark"] .package-results-head span { color: var(--muted); }
+html[data-theme="dark"] .package-result-card { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); color: var(--ink); }
+html[data-theme="dark"] .package-result-card:hover { border-color: rgba(46, 57, 85, 1); }
+html[data-theme="dark"] .package-result-heading em { color: var(--blue); }
+html[data-theme="dark"] .package-result-meta, html[data-theme="dark"] .package-result-dates, html[data-theme="dark"] .package-result-money { color: var(--muted); }
+html[data-theme="dark"] .package-detail-block { border-top: 1px solid rgba(33, 40, 54, 1); }
+html[data-theme="dark"] .package-session-row { border: 1px solid var(--line); background: rgba(25, 31, 47, 1); }
+html[data-theme="dark"] .package-session-copy small { color: var(--muted); }
+html[data-theme="dark"] .package-session-edit { background: rgba(29, 37, 54, 1); color: rgba(137, 164, 226, 1); }
+html[data-theme="dark"] .package-session-delete { background: rgba(52, 28, 28, 1); color: rgba(219, 144, 149, 1); }
+html[data-theme="dark"] .package-session-cancel { background: rgba(56, 47, 30, 1); color: rgba(239, 206, 162, 1); }
+html[data-theme="dark"] .package-session-pung { background: rgba(62, 50, 33, 1); color: rgba(240, 191, 153, 1); }
+html[data-theme="dark"] .summary-metric-session { border: 1px solid var(--line); background: rgba(25, 31, 47, 1); color: var(--ink); }
+html[data-theme="dark"] .summary-metric-session:hover { border-color: rgba(46, 57, 85, 1); }
+html[data-theme="dark"] .summary-metric-session-top em { color: var(--blue); }
+html[data-theme="dark"] .summary-metric-session small { color: var(--muted); }
+html[data-theme="dark"] .package-confirm-message { color: rgba(186, 194, 209, 1); }
+html[data-theme="dark"] .source-note { color: rgba(152, 166, 187, 1); }
+html[data-theme="dark"] .date-summary { border: 1px dashed rgba(40, 52, 74, 1); background: rgba(25, 31, 47, 1); }
+html[data-theme="dark"] .date-summary:empty:before { color: rgba(154, 168, 188, 1); }
+html[data-theme="dark"] .date-chip { color: rgba(174, 190, 218, 1); background: rgba(29, 37, 54, 1); }
+html[data-theme="dark"] .date-chip.pending { color: rgba(239, 204, 155, 1); background: rgba(60, 51, 32, 1); }
+html[data-theme="dark"] .date-field .undated-toggle { color: rgba(159, 173, 191, 1); }
+html[data-theme="dark"] .pending-row { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); }
+html[data-theme="dark"] .pending-row small { color: var(--muted); }
+html[data-theme="dark"] .small-btn #pendingCount { background: rgba(29, 37, 54, 1); color: rgba(119, 152, 231, 1); }
+html[data-theme="dark"] .time-selects > span { color: var(--muted); }
+html[data-theme="dark"] .suggestion-list { background: rgba(28, 32, 41, 1); border: 1px solid rgba(38, 50, 70, 1); }
+html[data-theme="dark"] .suggestion-item { background: rgba(28, 32, 41, 1); color: rgba(198, 209, 226, 1); }
+html[data-theme="dark"] .suggestion-item:hover, html[data-theme="dark"] .suggestion-item:focus { background: rgba(29, 36, 53, 1); }
+html[data-theme="dark"] .list-input-toggle { color: rgba(169, 181, 198, 1); }
+html[data-theme="dark"] .list-input-toggle:hover { color: rgba(213, 220, 237, 1); }
+html[data-theme="dark"] .list-input-toggle:focus-visible, html[data-theme="dark"] .list-input-toggle[aria-expanded="true"] { color: var(--blue); outline: 2px solid #7699ed; }
+html[data-theme="dark"] .list-input-toggle:hover, html[data-theme="dark"] .list-input-toggle[aria-expanded="true"]:hover { color: rgba(213, 220, 237, 1); }
+html[data-theme="dark"] .list-input-menu { border: 1px solid rgba(38, 50, 70, 1); background: rgba(28, 32, 41, 1); }
+html[data-theme="dark"] .list-input-option { background: rgba(28, 32, 41, 1); color: rgba(198, 209, 226, 1); }
+html[data-theme="dark"] .list-input-option:hover, html[data-theme="dark"] .list-input-option:focus-visible { background: rgba(29, 36, 53, 1); }
+html[data-theme="dark"] .list-input-empty { color: var(--muted); }
+html[data-theme="dark"] .suggestion-phone { color: rgba(160, 172, 192, 1); }
+html[data-theme="dark"] .status-pill.pung { background: rgba(57, 31, 36, 1); color: rgba(219, 154, 168, 1); }
+html[data-theme="dark"] .status-pill.cancelled { background: rgba(37, 46, 56, 1); color: rgba(180, 191, 205, 1); }
+html[data-theme="dark"] .status-pill.completed { background: rgba(34, 63, 47, 1); color: rgba(177, 228, 201, 1); }
+html[data-theme="dark"] .member-total-label { color: var(--muted); }
+html[data-theme="dark"] .session-date-button { border: 1px solid rgba(38, 50, 70, 1); background: rgba(28, 32, 41, 1); color: rgba(197, 208, 224, 1); }
+html[data-theme="dark"] .session-date-button:after { color: rgba(161, 172, 192, 1); }
+html[data-theme="dark"] .date-picker-weekdays { color: rgba(160, 172, 192, 1); }
+html[data-theme="dark"] .date-picker-weekdays span:first-child { color: rgba(212, 131, 138, 1); }
+html[data-theme="dark"] .date-picker-weekdays span:last-child { color: rgba(132, 159, 216, 1); }
+html[data-theme="dark"] .dp-day { border: 1px solid rgba(37, 47, 62, 1); background: rgba(28, 32, 41, 1); color: rgba(198, 209, 226, 1); }
+html[data-theme="dark"] .dp-day:disabled { background: rgba(30, 36, 48, 1); }
+html[data-theme="dark"] .dp-day:not(:disabled):hover { border-color: rgba(55, 68, 102, 1); background: rgba(27, 31, 50, 1); }
+html[data-theme="dark"] .dp-day.dp-sunday .dp-number { color: rgba(212, 131, 138, 1); }
+html[data-theme="dark"] .dp-day.dp-saturday .dp-number { color: rgba(132, 159, 216, 1); }
+html[data-theme="dark"] .dp-day.dp-selected { outline: 2px solid #7260d4; background: rgba(33, 29, 54, 1); }
+html[data-theme="dark"] .dp-day.dp-has-other { background: rgba(56, 48, 30, 1); border-color: rgba(99, 86, 53, 1); }
+html[data-theme="dark"] .dp-holiday { color: rgba(212, 131, 138, 1); }
+html[data-theme="dark"] .dp-session { background: rgba(34, 44, 63, 1); color: rgba(185, 194, 209, 1); }
+html[data-theme="dark"] .dp-session-current { background: #7260d4; color: white; }
+html[data-theme="dark"] .date-picker-overview { background: rgba(28, 36, 52, 1); }
+html[data-theme="dark"] .date-overview-title { color: rgba(161, 172, 192, 1); }
+html[data-theme="dark"] .date-overview-item { color: rgba(192, 202, 217, 1); background: rgba(28, 32, 41, 1); border: 1px solid rgba(35, 47, 64, 1); }
+html[data-theme="dark"] .date-overview-item.current { border-color: #7260d4; color: rgba(147, 135, 217, 1); }
+html[data-theme="dark"] .date-overview-item.unset { color: rgba(151, 165, 186, 1); }
+html[data-theme="dark"] .date-picker-legend { color: rgba(161, 172, 192, 1); }
+html[data-theme="dark"] .date-marker-example { background: rgba(34, 44, 63, 1); color: rgba(185, 194, 209, 1); }
+html[data-theme="dark"] .import-summary { background: rgba(29, 38, 54, 1); color: rgba(186, 196, 213, 1); }
+html[data-theme="dark"] .import-option { border: 1px solid rgba(36, 48, 66, 1); }
+html[data-theme="dark"] .import-option strong { color: rgba(197, 208, 225, 1); }
+html[data-theme="dark"] .import-option small { color: rgba(161, 173, 192, 1); }
+html[data-theme="dark"] .guide-index button { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); color: var(--ink); }
+html[data-theme="dark"] .guide-index button:hover { border-color: rgba(54, 67, 101, 1); background: rgba(26, 32, 49, 1); }
+html[data-theme="dark"] .guide-intro { border: 1px solid rgba(34, 42, 62, 1); background: rgba(27, 33, 50, 1); color: rgba(186, 198, 219, 1); }
+html[data-theme="dark"] .guide-section { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); }
+html[data-theme="dark"] .guide-section-title p { color: var(--muted); }
+html[data-theme="dark"] .tutorial-modal { border: 1px solid rgba(36, 47, 66, 1); background: rgba(28, 32, 41, 1); }
+html[data-theme="dark"] #tutorialTitle { color: rgba(201, 215, 237, 1); }
+html[data-theme="dark"] #tutorialSubtitle { color: rgba(178, 188, 204, 1); }
+html[data-theme="dark"] .tutorial-progress { color: rgba(185, 195, 211, 1); }
+html[data-theme="dark"] .tutorial-progress-track { background: rgba(31, 40, 58, 1); }
+html[data-theme="dark"] .tutorial-progress-bar { background: var(--blue); }
+html[data-theme="dark"] .tutorial-highlight { outline: 4px solid #ffd34d !important; }
+html[data-theme="dark"] .tutorial-step-copy { border: 1px solid rgba(36, 47, 66, 1); background: rgba(27, 35, 51, 1); color: rgba(194, 208, 230, 1); }
+html[data-theme="dark"] .guide-section-head .guide-number { color: var(--blue); }
+html[data-theme="dark"] .guide-steps { color: rgba(190, 199, 214, 1); }
+html[data-theme="dark"] .guide-list > div { border-top: 1px solid rgba(33, 40, 54, 1); }
+html[data-theme="dark"] .guide-list dt { color: rgba(185, 198, 220, 1); }
+html[data-theme="dark"] .guide-list dd { color: rgba(177, 187, 203, 1); }
+html[data-theme="dark"] .guide-tip { background: rgba(27, 33, 51, 1); color: rgba(177, 187, 203, 1); }
+html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event-color) 32%, #171e2c); color: #e8edf7; }
+.top-actions .icon-btn { white-space: nowrap; }
+#themeBtn { padding: 0 10px; }
+@media (max-width: 420px) { .topbar .brandtext small { letter-spacing: 0.04em; } .top-actions, .top-action-group { gap: 5px; } .top-actions .icon-btn { padding: 0 9px; } }
     </style>
+    <script>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem("slopeLessonCalendar_theme"); } catch {}
+        if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#0e131d" : "#f6f8fc";
+      })();
+    </script>
   </head>
   <body>
     <div class="app">
@@ -2222,6 +2449,7 @@
           </div>
         </div>
         <div class="top-actions">
+          <button class="icon-btn" id="themeBtn" type="button"></button>
           <div class="top-action-group" id="backupActions">
             <button class="icon-btn" id="exportBtn" title="JSON을 복사하고 파일로 저장">
               백업</button
@@ -2248,6 +2476,7 @@
           <button class="small-btn tutorial-start-btn" type="button" data-tutorial-start="calendarScreen">튜토리얼</button>
           <button class="small-btn tutorial-start-btn hidden" type="button" data-tutorial-start="scheduleScreen">튜토리얼</button>
           <button class="small-btn tutorial-start-btn hidden" type="button" data-tutorial-start="inputScreen">튜토리얼</button>
+          <button class="small-btn tutorial-start-btn hidden" type="button" data-tutorial-start="quoteScreen">튜토리얼</button>
           <button class="small-btn tutorial-start-btn hidden" type="button" data-tutorial-start="membersScreen">튜토리얼</button>
         </div>
       </section>
@@ -2514,6 +2743,40 @@
             표기합니다.
           </div>
         </section>
+        <section class="screen" id="quoteScreen">
+          <div class="section-head">
+            <div class="eyebrow">LESSON QUOTE</div>
+            <h1>레슨 견적 계산기</h1>
+            <p>저장한 회원 구분·견적 기준으로 레슨비를 계산합니다.</p>
+          </div>
+          <div class="quote-tools"><button type="button" class="small-btn" id="quoteAddPreset">＋ 견적 기준 저장</button></div>
+          <div class="quote-card quote-empty" id="quoteEmpty">
+            계산할 견적 기준이 없습니다.<br />레슨 유형 · 시간 · 가격을 모두 입력한 기준을 저장해 주세요.<br />회원 구분에 <b>정상가</b>를 저장하면 할인 금액도 볼 수 있습니다.
+          </div>
+          <div id="quoteBody">
+            <div class="quote-card">
+              <div class="quote-grid">
+                <label>회원 구분<select id="qCategory"></select></label>
+                <label>레슨 유형<select id="qType"></select></label>
+                <label>레슨 시간<select id="qDuration"></select></label>
+                <label>레슨 횟수<select id="qCount"></select></label>
+              </div>
+              <div class="quote-metrics" id="qMetrics"></div>
+              <button type="button" class="primary-btn quote-add" id="qAdd">＋ 견적에 담기</button>
+            </div>
+            <div class="quote-card">
+              <h2>레슨가격 견적표</h2>
+              <p class="quote-note" id="qTableNote"></p>
+              <div id="qTable"></div>
+            </div>
+          </div>
+          <div class="quote-card" id="qBundle">
+            <h2>견적 묶음</h2>
+            <div id="qItems"></div>
+            <div id="qTotal"></div>
+            <button type="button" class="small-btn" id="qClear">초기화</button>
+          </div>
+        </section>
         <section class="screen" id="membersScreen">
           <div class="section-head section-head-action">
             <div class="section-head-copy"><div class="eyebrow">PAYMENT SUMMARY</div>
@@ -2627,7 +2890,8 @@
             <button type="button" data-guide-jump="guide-schedule">01 · 일정보기</button>
             <button type="button" data-guide-jump="guide-calendar">02 · 캘린더</button>
             <button type="button" data-guide-jump="guide-input">03 · 입력</button>
-            <button type="button" data-guide-jump="guide-members">04 · 누적 요금</button>
+            <button type="button" data-guide-jump="guide-quote">04 · 견적계산기</button>
+            <button type="button" data-guide-jump="guide-members">05 · 누적 요금</button>
           </nav>
 
           <article class="guide-section" id="guide-schedule">
@@ -2661,6 +2925,8 @@
             </ol>
             <h3>버튼과 기능</h3>
             <dl class="guide-list">
+              <div><dt>🌙 / ☀️</dt><dd>다크모드와 라이트모드를 바꿉니다. 선택은 저장됩니다.</dd></div>
+              <div><dt>› / ‹</dt><dd>아래 메뉴에서 사용 설명서 탭을 펼치거나 접습니다.</dd></div>
               <div><dt>‹ / ›, 좌우 밀기</dt><dd>이전 달과 다음 달로 이동합니다. 달력에서 좌우로 밀어도 월이 바뀝니다.</dd></div>
               <div><dt>오늘</dt><dd>오늘 날짜가 있는 달과 날짜를 표시합니다. 시즌 밖이면 시즌 경계에서 가장 가까운 달을 표시합니다.</dd></div>
               <div><dt>시즌 기간</dt><dd>달력에 사용할 시즌 시작일과 종료일을 설정합니다. 저장하면 달력 이동 범위도 바뀝니다.</dd></div>
@@ -2685,7 +2951,7 @@
             </ol>
             <h3>입력 항목과 버튼</h3>
             <dl class="guide-list">
-              <div><dt>회원 구분</dt><dd>등록한 회원 구분을 선택합니다. 기타를 고르면 레슨 제공자 입력칸이 나타납니다.</dd></div>
+              <div><dt>회원 구분</dt><dd>＋ 조건에서 저장한 회원 구분을 선택합니다. all과 정상가는 가격 기준 전용이라 목록에 나오지 않습니다.</dd></div>
               <div><dt>레슨 유형</dt><dd>1:1, 1:2, 단체처럼 입력합니다. 저장된 견적 기준과 일치하면 견적을 표시합니다.</dd></div>
               <div><dt>회원명 · 전화번호</dt><dd>회원명을 입력하면 기존 이름을 추천합니다. 추천 이름을 고르면 저장된 전화번호를 불러옵니다. 번호가 다르면 수정할 수 있습니다.</dd></div>
               <div><dt>레슨시간 · 레슨 횟수</dt><dd>기본 시간은 모든 회차에 적용합니다. 회차별 시간은 아래에서 바꿀 수 있습니다. 횟수는 1~20회입니다.</dd></div>
@@ -2702,8 +2968,17 @@
             </dl>
             <p class="guide-tip">시작 시간은 주간 08:30~16:30 또는 야간 18:00~22:00 운영 시간 안에서 선택합니다. 레슨이 운영 종료 시간을 넘으면 저장할 수 없습니다.</p>
           </article>
+        <article class="guide-section" id="guide-quote">
+            <div class="guide-section-head"><div class="guide-section-title"><span class="guide-number">04</span><h2>견적계산기 사용법</h2><p>저장한 기준으로 레슨비 계산</p></div><button class="small-btn tutorial-start-btn" type="button" data-tutorial-start="quoteScreen">튜토리얼</button></div>
+            <ol class="guide-steps">
+              <li><b>＋ 견적 기준 저장</b>에서 회원 구분, 레슨 유형, 시간, 가격을 저장합니다.</li>
+              <li>회원 구분에 <b>정상가</b>를 저장하면 같은 유형·시간의 할인 금액과 할인율이 표시됩니다.</li>
+              <li>조건을 고르면 레슨비를 계산합니다. 레슨비는 회당 가격 × 횟수입니다.</li>
+              <li><b>＋ 견적에 담기</b>로 여러 조건을 합산합니다. 견적 묶음은 앱을 다시 열면 비워집니다.</li>
+            </ol>
+          </article>
         <article class="guide-section" id="guide-members">
-            <div class="guide-section-head"><div class="guide-section-title"><span class="guide-number">04</span><h2>누적 요금 사용법</h2><p>집계 · 검색 · 묶음별 회차 관리</p></div><button class="small-btn tutorial-start-btn" type="button" data-tutorial-start="membersScreen">튜토리얼</button></div>
+            <div class="guide-section-head"><div class="guide-section-title"><span class="guide-number">05</span><h2>누적 요금 사용법</h2><p>집계 · 검색 · 묶음별 회차 관리</p></div><button class="small-btn tutorial-start-btn" type="button" data-tutorial-start="membersScreen">튜토리얼</button></div>
             <h3>빠른 사용 순서</h3>
             <ol class="guide-steps">
               <li>회원명 또는 회원 구분 기준을 선택합니다.</li>
@@ -2738,9 +3013,12 @@
         <span class="nav-icon">▦</span><span>캘린더</span></button
       ><button class="nav-btn" data-screen="inputScreen">
         <span class="nav-icon">＋</span><span>입력</span></button
+      ><button class="nav-btn" data-screen="quoteScreen">
+        <span class="nav-icon">％</span><span style="white-space:nowrap;letter-spacing:-.04em">견적계산기</span></button
       ><button class="nav-btn" data-screen="membersScreen">
         <span class="nav-icon">₩</span><span>누적 요금</span></button
-      ><button class="nav-btn" data-screen="manualScreen" title="화면별 사용 설명서">
+      ><button type="button" class="nav-more" id="navMore" aria-expanded="false" aria-label="사용 설명서 펼치기">›</button
+      ><button class="nav-btn manual-tab" data-screen="manualScreen" title="화면별 사용 설명서">
         <span class="nav-icon">?</span><span>사용 설명서</span>
       </button>
     </nav>
@@ -2870,8 +3148,8 @@
         <form id="presetForm">
           <div class="form-grid" style="margin-top: 18px">
             <div class="field">
-              <label for="presetCategory">회원 구분 · 필수 (전체 공통은 all)</label>
-              <input id="presetCategory" list="presetCategoryList" required placeholder="회원 구분 또는 all" />
+              <label for="presetCategory">회원 구분 · 필수 (공통은 all, 할인 비교는 정상가)</label>
+              <input id="presetCategory" list="presetCategoryList" required placeholder="회원 구분, all, 정상가" />
               <datalist id="presetCategoryList"></datalist>
             </div>
             <div class="field">
@@ -2928,7 +3206,7 @@
         <section style="margin-top: 16px">
           <div class="form-title"><h2>회원 구분 선택지</h2><span>기본 구분도 여기서 삭제 가능</span></div>
           <div class="member-list" id="categoryOptionsAdminList"></div>
-          <div class="hint">시즌레슨·얼리버드·외주·기타는 바로 쓸 수 있는 기본 선택지입니다. 선택지를 삭제하면 해당 구분의 견적 기준도 제거되지만, 기존 레슨 기록은 유지됩니다. 일정까지 지우려면 아래 ‘회원 구분별 저장 내역’에서 전체 삭제를 선택하세요.</div>
+          <div class="hint">회원 구분은 ‘＋ 조건’에서 견적 기준을 저장하면 추가됩니다. 선택지를 삭제하면 해당 구분의 견적 기준도 제거되지만, 기존 레슨 기록은 유지됩니다. 일정까지 지우려면 아래 ‘회원 구분별 저장 내역’에서 전체 삭제를 선택하세요.</div>
         </section>
         <section style="margin-top: 16px">
           <div class="form-title"><h2>회원명별 정보</h2><span>같은 이름의 모든 전화번호 기록</span></div>
@@ -3179,7 +3457,7 @@
           SETTINGS_STORE = "slopeLessonCalendar_settings_v1",
           PRESET_STORE = "slopeLessonCalendar_presets_v1",
           CATEGORY_STORE = "slopeLessonCalendar_categories_v1",
-          DEFAULT_CATEGORIES = ["시즌레슨", "얼리버드", "외주", "기타"];
+          DEFAULT_CATEGORIES = [];
         let START = DEFAULT_START,
           END = DEFAULT_END;
         try {
@@ -3349,14 +3627,14 @@
             }
             const saved = JSON.parse(raw);
             return Array.isArray(saved)
-              ? [...new Set(saved.map((x) => String(x || "").trim()).filter((x) => x && norm(x) !== "all"))]
+              ? [...new Set(saved.map((x) => String(x || "").trim()).filter((x) => x && !isCommonCategory(x)))]
               : [...DEFAULT_CATEGORIES];
           } catch {
             return [...DEFAULT_CATEGORIES];
           }
         }
         function saveCategories(preferred = "") {
-          categories = categories.filter((x) => norm(x) !== "all");
+          categories = categories.filter((x) => !isCommonCategory(x));
           localStorage.setItem(CATEGORY_STORE, JSON.stringify(categories));
           renderCategorySelect(preferred);
           if ($("#categoryOptionsAdminList")) renderCategoryOptionsAdmin();
@@ -3367,7 +3645,7 @@
           const current = preferred || select.value;
           select.innerHTML = categories.length
             ? categories.map((x) => `<option value="${escapeAttr(x)}">${escapeHtml(x)}</option>`).join("")
-            : '<option value="">설정에서 회원 구분을 추가하세요</option>';
+            : '<option value="">＋ 조건에서 회원 구분을 추가하세요</option>';
           select.value = categories.includes(current) ? current : (categories[0] || "");
         }
         function selectHistoricalCategory(category) {
@@ -3405,15 +3683,31 @@
             return [];
           }
         }
+        function isCommonCategory(value) {
+          return ["all", "정상가"].includes(norm(value));
+        }
+        function removeOldDefaultCategories() {
+          const FLAG = "slopeLessonCalendar_noDefaultCategories";
+          try {
+            if (localStorage.getItem(FLAG)) return;
+            const used = new Set([...lessons, ...presets].map((x) => norm(x.category)));
+            categories = categories.filter(
+              (x) => !["시즌레슨", "얼리버드", "외주", "기타"].includes(x) || used.has(norm(x)),
+            );
+            localStorage.setItem(CATEGORY_STORE, JSON.stringify(categories));
+            localStorage.setItem(FLAG, "1");
+          } catch {}
+        }
         function savePresets() {
           presets = presets.map(normalizePricePreset);
           localStorage.setItem(PRESET_STORE, JSON.stringify(presets));
           renderPresetCategoryList();
           if ($("#presetAdminList")) renderPresetAdmin();
+          renderQuote();
         }
         function ensureCategoryOption(category) {
           const value = String(category || "").trim();
-          if (!value || norm(value) === "all") return;
+          if (!value || isCommonCategory(value)) return;
           if (!categories.some((x) => norm(x) === norm(value))) {
             categories.push(value);
             localStorage.setItem(CATEGORY_STORE, JSON.stringify(categories));
@@ -3477,7 +3771,7 @@
         }
         function renderPresetCategoryList() {
           const currentCategory = $("#category")?.value;
-          presets.forEach((x) => { if (norm(x.category) !== "all") ensureCategoryOption(x.category); });
+          presets.forEach((x) => { if (!isCommonCategory(x.category)) ensureCategoryOption(x.category); });
           const categorySelect = $("#category");
           if (currentCategory && categorySelect && Array.from(categorySelect.options).some((x) => x.value === currentCategory))
             categorySelect.value = currentCategory;
@@ -3485,8 +3779,9 @@
           if (list) {
             const categoryValues = [...new Set([
               ...Array.from($("#category").options).map((x) => x.value),
-              ...presets.filter((x) => norm(x.category) !== "all").map((x) => x.category),
+              ...presets.filter((x) => !isCommonCategory(x.category)).map((x) => x.category),
               "all",
+              "정상가",
             ])].filter(Boolean);
             list.innerHTML = categoryValues.map((x) => `<option value="${escapeAttr(x)}"></option>`).join("");
           }
@@ -3656,6 +3951,136 @@
           renderSuggestions();
           renderUnconfirmed();
           renderStorageUsage();
+          renderQuote();
+        }
+        let quoteItems = [];
+        function pricedPresets() {
+          return presets.filter((x) => x.lessonType && x.duration && x.price != null);
+        }
+        function regularPrice(type, duration) {
+          const rule = pricedPresets()
+            .filter((x) => norm(x.category) === "정상가" && x.lessonType.trim() === type && x.duration.trim() === duration)
+            .sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")))[0];
+          return rule ? Number(rule.price) : null;
+        }
+        function quoteCategories() {
+          const rules = pricedPresets().filter((x) => norm(x.category) !== "정상가"),
+            names = [...categories, ...rules.map((x) => x.category)].filter((x) => !isCommonCategory(x)),
+            unique = [...new Map(names.map((x) => [norm(x), x])).values()].filter((name) =>
+              rules.some((x) => norm(x.category) === norm(name) || norm(x.category) === "all"),
+            );
+          // all 기준만 저장한 경우
+          return unique.length ? unique : rules.length ? ["all"] : [];
+        }
+        function fillSelect(el, values, label = (v) => v) {
+          const current = el.value;
+          el.innerHTML = values.map((v) => `<option value="${escapeAttr(v)}">${escapeHtml(label(v))}</option>`).join("");
+          if (values.includes(current)) el.value = current;
+        }
+        function discountText(normal, price) {
+          const diff = normal - price;
+          if (!diff) return "할인 없음";
+          const rate = normal ? ` (${Math.abs((diff / normal) * 100).toFixed(1).replace(/\.0$/, "")}%)` : "";
+          return `${diff > 0 ? "-" : "+"}${won(Math.abs(diff))}${rate}`;
+        }
+        function quoteMetric(label, value, cls = "") {
+          return `<div class="quote-metric ${cls}"><small>${label}</small><strong>${value}</strong></div>`;
+        }
+        function currentQuote() {
+          const category = $("#qCategory").value,
+            type = $("#qType").value,
+            duration = $("#qDuration").value,
+            count = Number($("#qCount").value) || 1,
+            rule = matchingPriceRule(category, type, duration);
+          if (!rule) return null;
+          const regular = regularPrice(type, duration);
+          return {
+            category: category === "all" ? "공통" : category,
+            type,
+            duration,
+            count,
+            unit: Number(rule.price),
+            total: Number(rule.price) * count,
+            normal: regular == null ? null : regular * count,
+          };
+        }
+        function renderQuote() {
+          if (!$("#quoteScreen")) return;
+          const names = quoteCategories();
+          $("#quoteEmpty").classList.toggle("hidden", !!names.length);
+          $("#quoteBody").classList.toggle("hidden", !names.length);
+          renderQuoteBundle();
+          if (!names.length) return;
+          fillSelect($("#qCategory"), names, (v) => (v === "all" ? "공통(all)" : v));
+          const category = $("#qCategory").value,
+            usable = pricedPresets().filter((x) => [norm(category), "all"].includes(norm(x.category)));
+          fillSelect($("#qType"), [...new Set(usable.map((x) => x.lessonType.trim()))].sort());
+          const type = $("#qType").value;
+          fillSelect(
+            $("#qDuration"),
+            [...new Set(usable.filter((x) => x.lessonType.trim() === type).map((x) => x.duration.trim()))].sort((a, b) => durationHours(a) - durationHours(b)),
+            durationDisplay,
+          );
+          const q = currentQuote();
+          if (!q) return;
+          const people = presetPersonCount(q.type) || 1;
+          $("#qMetrics").innerHTML = [
+            q.normal != null ? quoteMetric("정상가", won(q.normal)) : "",
+            quoteMetric("최종 레슨비", won(q.total), "primary"),
+            q.normal != null ? quoteMetric("할인가격", discountText(q.normal, q.total), "discount") : "",
+            quoteMetric("회당 가격", won(q.unit)),
+            people > 1 ? quoteMetric(`인당 총액 (${people}명)`, won(q.total / people)) : "",
+          ].join("");
+          const rows = names
+            .map((name) => ({ name, rule: matchingPriceRule(name, q.type, q.duration) }))
+            .filter((x) => x.rule)
+            .map((x) => ({ name: x.name === "all" ? "공통" : x.name, total: Number(x.rule.price) * q.count }))
+            .sort((a, b) => a.total - b.total);
+          if (q.normal != null) rows.unshift({ name: "정상가", total: q.normal, regular: true });
+          $("#qTableNote").textContent = `${q.type} · ${durationDisplay(q.duration)} · ${q.count}회 기준`;
+          $("#qTable").innerHTML = rows
+            .map((x) => `<div class="quote-line${x.name === q.category ? " selected" : ""}"><span>${escapeHtml(x.name)}</span><span><strong>${won(x.total)}</strong>${q.normal != null && !x.regular ? `<small>${discountText(q.normal, x.total)}</small>` : ""}</span></div>`)
+            .join("");
+        }
+        function renderQuoteBundle() {
+          $("#qBundle").classList.toggle("hidden", !quoteItems.length);
+          $("#qItems").innerHTML = quoteItems
+            .map((x, i) => `<div class="quote-line"><span>${escapeHtml(x.category)}<small>${escapeHtml(x.type)} · ${escapeHtml(durationDisplay(x.duration))} · ${x.count}회</small></span><span><strong>${won(x.total)}</strong>${x.normal != null ? `<small>${discountText(x.normal, x.total)}</small>` : ""}</span><button type="button" class="quote-remove" data-quote-remove="${i}" aria-label="삭제">×</button></div>`)
+            .join("");
+          const total = quoteItems.reduce((n, x) => n + x.total, 0),
+            allRegular = quoteItems.every((x) => x.normal != null),
+            normal = allRegular ? quoteItems.reduce((n, x) => n + x.normal, 0) : null;
+          $("#qTotal").innerHTML = `<div class="quote-line total"><span>견적 합계</span><span><strong>${won(total)}</strong>${allRegular ? `<small>정상가 ${won(normal)} · ${discountText(normal, total)}</small>` : ""}</span></div>`;
+        }
+        function setManualTab(open) {
+          $(".bottom-nav").classList.toggle("manual-open", open);
+          const button = $("#navMore");
+          button.textContent = open ? "‹" : "›";
+          button.setAttribute("aria-expanded", String(open));
+          button.setAttribute("aria-label", open ? "사용 설명서 접기" : "사용 설명서 펼치기");
+        }
+        function initQuote() {
+          $("#qCount").innerHTML = Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">${i + 1}회</option>`).join("");
+          ["#qCategory", "#qType", "#qDuration", "#qCount"].forEach((id) => $(id).addEventListener("change", renderQuote));
+          $("#qAdd").addEventListener("click", () => {
+            const q = currentQuote();
+            if (!q) return;
+            quoteItems.push(q);
+            renderQuoteBundle();
+            showToast("견적 묶음에 담았습니다.");
+          });
+          $("#qItems").addEventListener("click", (e) => {
+            const button = e.target.closest("[data-quote-remove]");
+            if (!button) return;
+            quoteItems.splice(Number(button.dataset.quoteRemove), 1);
+            renderQuoteBundle();
+          });
+          $("#qClear").addEventListener("click", () => {
+            quoteItems = [];
+            renderQuoteBundle();
+          });
+          $("#quoteAddPreset").addEventListener("click", () => openPresetDialog());
+          $("#navMore").addEventListener("click", () => setManualTab(!$(".bottom-nav").classList.contains("manual-open")));
         }
         function scheduleCompletionRefresh() {
           clearTimeout(completionRefreshTimer);
@@ -4253,8 +4678,8 @@
           const categoryOriginKey = editingCategoryOriginKey,
             fromSettingsEdit = categoryOriginKey !== null,
             applyToInput = !existing && !fromSettingsEdit;
-          if (fromSettingsEdit && norm(category) === "all") {
-            showToast("all은 공통 가격 조건에만 사용할 수 있습니다. 회원 구분 수정에는 사용할 수 없습니다.");
+          if (fromSettingsEdit && isCommonCategory(category)) {
+            showToast("all·정상가는 가격 조건에만 사용할 수 있습니다. 회원 구분 수정에는 사용할 수 없습니다.");
             return;
           }
           if (fromSettingsEdit) {
@@ -4283,11 +4708,11 @@
           if (fromSettingsEdit) renderSettingsLists();
           if (applyToInput) applyPreset(preset);
           else updateQuote();
-          showToast(existing ? "견적 기준을 수정해 저장했습니다." : (norm(category) === "all" ? "전체 회원 구분에 공통 적용되는 견적 기준을 저장했습니다." : "견적 기준을 저장했습니다. 회원 구분 선택지에 추가했습니다."));
+          showToast(existing ? "견적 기준을 수정해 저장했습니다." : norm(category) === "정상가" ? "정상가 기준을 저장했습니다. 견적 탭에서 할인 비교에 사용합니다." : (norm(category) === "all" ? "전체 회원 구분에 공통 적용되는 견적 기준을 저장했습니다." : "견적 기준을 저장했습니다. 회원 구분 선택지에 추가했습니다."));
         }
         function applyPreset(p) {
           if (!p) return;
-          if (norm(p.category) !== "all") {
+          if (!isCommonCategory(p.category)) {
             ensureCategoryOption(p.category);
             $("#category").value = p.category;
           }
@@ -4551,6 +4976,10 @@
             value = $("#settingsEditValue").value.trim();
           if (!edit || !value) {
             showToast("수정할 값을 입력해 주세요.");
+            return;
+          }
+          if (edit.type !== "member" && isCommonCategory(value)) {
+            showToast("all·정상가는 회원 구분 이름으로 쓸 수 없습니다.");
             return;
           }
           const now = new Date().toISOString();
@@ -5229,6 +5658,10 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
             editingGroup = packageEditing
               ? packageSessionsForKey(editingPackageKey)
               : [];
+          if (!category) {
+            showToast("＋ 조건에서 회원 구분을 먼저 추가해 주세요.");
+            return;
+          }
           if (!name) {
             showToast("회원명을 입력해 주세요.");
             return;
@@ -5692,18 +6125,31 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
               ["미확정 일정", "날짜 미정 레슨은 이 버튼을 눌러 확인합니다.", "#pendingBtn"],
               ["새 레슨 등록", "날짜를 선택한 뒤 레슨 추가를 누릅니다. 입력 화면에 선택한 날짜가 전달됩니다.", "#addSelectedDay"],
               ["백업과 복원", "백업은 JSON 복사와 파일 저장을 함께 합니다. 불러오기는 붙여넣기 또는 파일 선택 후 병합·덮어쓰기를 고릅니다.", "#backupActions"],
+              ["다크모드", "🌙 / ☀️ 버튼으로 화면 색을 바꿉니다. 선택한 모드는 다음에도 유지됩니다.", "#themeBtn"],
+              ["사용 설명서 펼치기", "아래 메뉴의 › 를 누르면 사용 설명서 탭이 나타납니다. ‹ 를 누르면 다시 접힙니다.", "#navMore"],
             ],
           },
           inputScreen: {
             title: "입력",
             steps: [
-              ["회원 정보", "회원 구분과 유형을 입력합니다. 회원명 추천을 고르면 저장된 전화번호를 불러옵니다.", "#category"],
+              ["회원 정보", "처음에는 회원 구분이 비어 있으니 ＋ 조건에서 먼저 추가하세요. 그다음 회원 구분과 유형을 입력합니다. 회원명 추천을 고르면 저장된 전화번호를 불러옵니다.", "#category"],
               ["금액", "실제 받은 총액을 입력합니다. 저장된 견적이 있으면 자동 표시되며 금액은 직접 바꿀 수 있습니다.", "#deposit"],
               ["회차별 일정", "각 회차의 날짜·시작 시간·레슨시간을 입력합니다. 날짜 미정은 체크하고 회차 비고를 씁니다.", "#sessionList .session-entry, #sessionList"],
               ["운영 시간과 중복", "레슨 전체가 운영 시간 안에 끝나야 합니다. 시간이 겹치면 저장되지 않습니다.", "#sessionList .session-entry, #sessionList"],
               ["일정 삽입", "확인 창에서 입력 내용을 점검한 뒤 일정을 저장합니다.", "#submitBtn"],
-              ["＋ 조건", "회원 구분과 견적 기준을 저장합니다. 회원 구분은 필수입니다.", "#addPresetBtn"],
+              ["＋ 조건", "회원 구분과 견적 기준을 저장합니다. 회원 구분은 필수입니다. all은 공통 가격, 정상가는 할인 비교용 가격입니다.", "#addPresetBtn"],
               ["⚙ 회원", "저장한 회원 정보와 구분·견적 기준을 확인하고 수정·삭제합니다.", "#manageMembersBtn"],
+            ],
+          },
+          quoteScreen: {
+            title: "견적계산기",
+            steps: [
+              ["견적 기준 저장", "회원 구분·레슨 유형·시간·가격을 저장합니다. 네 가지를 모두 입력해야 계산에 나옵니다.", "#quoteAddPreset"],
+              ["정상가 등록", "회원 구분에 정상가를 저장하면 같은 유형·시간의 할인 금액과 할인율이 표시됩니다.", "#quoteAddPreset"],
+              ["조건 선택", "회원 구분, 레슨 유형, 시간, 횟수를 고릅니다. 레슨비는 회당 가격 × 횟수입니다.", "#quoteEmpty:not(.hidden), #quoteBody .quote-grid"],
+              ["계산 결과", "최종 레슨비와 회당 가격을 확인합니다. 정상가가 있으면 할인가격도 보입니다.", "#quoteEmpty:not(.hidden), #qMetrics"],
+              ["레슨가격 견적표", "같은 조건의 가격을 회원 구분별로 비교합니다.", "#quoteEmpty:not(.hidden), #qTable"],
+              ["견적 묶음", "＋ 견적에 담기로 여러 조건을 합산합니다. 앱을 다시 열면 비워집니다.", "#quoteEmpty:not(.hidden), #qAdd"],
             ],
           },
           membersScreen: {
@@ -5864,6 +6310,8 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           }
           if (id === "scheduleScreen") renderScheduleView();
           if (id === "membersScreen") renderMembers();
+          if (id === "quoteScreen") renderQuote();
+          setManualTab(id === "manualScreen");
           if (scrollToTop) window.scrollTo({ top: 0, behavior: "smooth" });
         }
         function renderPackageSessions(selected) {
@@ -6561,7 +7009,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           if (Array.isArray(parsed.categories)) {
             const importedCategories = parsed.categories
               .map((x) => String(x || "").trim())
-              .filter((x) => x && norm(x) !== "all");
+              .filter((x) => x && !isCommonCategory(x));
             categories = mode === "replace"
               ? [...new Set(importedCategories)]
               : [...new Set([...categories, ...importedCategories])];
@@ -7043,6 +7491,8 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           )[0];
           if (open) open.querySelector(".close-btn")?.click();
         });
+        removeOldDefaultCategories();
+        initQuote();
         initCount();
         $("#sessionCount").value = "1";
         renderCategorySelect();
@@ -7057,6 +7507,22 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
     <script>
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
       navigator.storage?.persist?.();
+      (() => {
+        const root = document.documentElement,
+          btn = document.getElementById("themeBtn");
+        const apply = (t) => {
+          root.dataset.theme = t;
+          btn.textContent = t === "dark" ? "☀️" : "🌙";
+          btn.setAttribute("aria-label", t === "dark" ? "라이트모드로 전환" : "다크모드로 전환");
+          document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#0e131d" : "#f6f8fc";
+        };
+        apply(root.dataset.theme);
+        btn.addEventListener("click", () => {
+          const next = root.dataset.theme === "dark" ? "light" : "dark";
+          apply(next);
+          try { localStorage.setItem("slopeLessonCalendar_theme", next); } catch {}
+        });
+      })();
     </script>
   </body>
 </html>
