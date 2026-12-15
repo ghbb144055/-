@@ -2621,6 +2621,40 @@
       .quote-line.total strong { font-size: 20px; color: var(--blue); }
       .quote-remove { border: 0; background: none; color: var(--red); font-size: 20px; }
 
+      /* ===== 공통 선택창 (레슨 횟수와 같은 크기) ===== */
+      select:not(.session-count-native) { pointer-events: none; }
+      :has(> select) { cursor: pointer; }
+      #optionMenu { position: fixed; top: 0; right: auto; z-index: 10000; }
+      #optionMenu .session-count-option { flex: 0 0 auto; }
+      #optionMenu .session-count-option:disabled { opacity: 0.35; }
+      .status-pill.outsourced { background: #e0f5f1; color: #0b7566; }
+
+      /* ===== 외주 지급액 · 수수료 ===== */
+      .fee-label { margin: 8px 0 6px; font-size: 11px; color: var(--muted); }
+      .fee-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .fee-buttons button { min-height: 38px; flex: 1 0 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 800; }
+      .fee-buttons button.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+      .fee-custom { display: flex; align-items: center; gap: 3px; margin: 0; font-size: 12px; }
+      .fee-buttons .fee-custom input { width: 58px; min-height: 38px; padding: 0 8px; }
+      .fee-result { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 10px; margin-top: 9px; padding: 9px 10px; border: 1px solid #d7e3ff; border-radius: 10px; background: rgba(255, 255, 255, .58); }
+      .fee-result span { font-size: 11px; font-weight: 800; }
+      .fee-result strong { justify-self: end; font-size: 17px; color: var(--blue); }
+      .fee-result small { grid-column: 1 / -1; justify-self: end; font-size: 10px; color: var(--muted); }
+      .fee-result.over small { color: var(--red); }
+      html[data-theme="dark"] .fee-result { border-color: rgba(63, 79, 113, 1); background: rgba(19, 26, 40, .7); }
+      .total-note { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); }
+      .payout-summary { margin: -4px 0 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+      .payout-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); }
+      .payout-head h2 { margin: 0; font-size: 15px; color: var(--ink); }
+      .payout-head strong { color: var(--ink); }
+      .payout-row { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 13px; }
+      .payout-row > div:last-child { text-align: right; }
+      .payout-row small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+      .payout-row.total { border-bottom: 0; padding-bottom: 0; }
+      .payout-row.total > div:last-child strong { color: var(--blue); font-size: 16px; }
+      .tutorial-progress .close-btn { flex: 0 0 auto; }
+      .tutorial-modal .tutorial-progress { margin-top: 0; }
+
 /* ===== 다크모드 ===== */
 html[data-theme="dark"] { color-scheme: dark; --ink: #e8edf7; --muted: #99a5bc; --line: #2b3549; --paper: #171e2c; --bg: #0e131d; --blue: #5b86ec; --blue-soft: #1c2947; --shadow: 0 14px 38px rgba(0, 0, 0, 0.35); }
 html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
@@ -2991,16 +3025,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                 <div class="form-grid">
                   <div class="field">
                     <label for="category">회원 구분</label
-                    ><select id="category" required>
-                      <option value="">회원 구분 선택</option>
-                    </select>
-                  </div>
-                  <div class="field hidden" id="sourceField">
-                    <label for="sourceName">기타 · 레슨 제공자</label
-                    ><input
-                      id="sourceName"
-                      placeholder="누구에게서 받은 레슨인가요?"
-                    />
+                    ><input id="category" list="categoryOptionList" required autocomplete="off" placeholder="선택 또는 직접 입력" />
                   </div>
                   <div class="field">
                     <label for="lessonType">레슨 유형</label
@@ -3043,14 +3068,14 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                     </div>
                   </div>
                   <div class="field">
-                    <label for="teamPhone">레슨 제공 팀 전화번호</label
+                    <label for="teamPhone" id="teamPhoneLabel">레슨 제공 팀 전화번호</label
                     ><input
                       id="teamPhone"
                       inputmode="numeric"
                       autocomplete="off"
                       placeholder="팀 번호 (선택)"
                     />
-                    <div class="hint">캘린더에는 표시하지 않고 레슨 상세정보에서만 확인합니다.</div>
+                    <div class="hint" id="teamPhoneHint">캘린더에는 표시하지 않고 레슨 상세정보에서만 확인합니다.</div>
                   </div>
                   <div class="field">
                     <label id="sessionCountLabel" for="sessionCountTrigger">레슨 횟수</label>
@@ -3061,6 +3086,18 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                       </button>
                       <div class="session-count-menu hidden" id="sessionCountMenu" role="listbox" aria-labelledby="sessionCountLabel"></div>
                     </div>
+                  </div>
+                  <div class="field">
+                    <label for="instructor">수업담당</label>
+                    <input id="instructor" list="instructorList" autocomplete="off" placeholder="넘긴 레슨만 입력" />
+                    <div class="hint">입력하면 외주로 넘긴 레슨이며 시간이 겹쳐도 저장됩니다.</div>
+                  </div>
+                  <div class="field hidden" id="sourceField">
+                    <label for="sourceName">기타 · 레슨 제공자</label
+                    ><input
+                      id="sourceName"
+                      placeholder="누구에게서 받은 레슨인가요?"
+                    />
                   </div>
                 </div>
                 <div
@@ -3089,8 +3126,18 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                   <div class="field">
                     <label>레슨 견적 참고</label>
                     <div class="quote-box" id="quoteBox">
-                      회원 구분·레슨 유형·시간이 저장 기준과 일치하면 견적 참고에 자동 표시됩니다.
+                      <div id="quotePriceSummary">회원 구분·레슨 유형·시간이 저장 기준과 일치하면 견적 참고에 자동 표시됩니다.</div>
+                      <div class="fee-result hidden" id="feeResult" aria-live="polite"></div>
                     </div>
+                  </div>
+                </div>
+                <div class="field full hidden" id="payoutField">
+                  <label for="payout">담당자에게 준 금액 · 총액</label>
+                  <input id="payout" inputmode="numeric" placeholder="직접 입력" autocomplete="off" />
+                  <div class="fee-label">또는 내 수수료 비율 선택</div>
+                  <div class="fee-buttons" id="feeButtons">
+                    <button type="button" data-fee="0">0%</button><button type="button" data-fee="15">15%</button><button type="button" data-fee="20">20%</button><button type="button" data-fee="25">25%</button>
+                    <label class="fee-custom"><input id="feeCustom" inputmode="decimal" maxlength="4" placeholder="직접" aria-label="수수료 비율 직접 입력" />%</label>
                   </div>
                 </div>
               </div>
@@ -3247,8 +3294,10 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             <div class="summary-card">
               <div class="summary-label total-label">TOTAL</div>
               <div class="summary-value" id="summaryPaid">0원</div>
+              <small class="total-note hidden" id="totalNote">외주는 내 수수료만 포함</small>
             </div>
           </div>
+          <div class="payout-summary hidden" id="payoutSummary"></div>
           <div class="stats-row">
             <div class="segmented">
               <button class="active" data-group="member">회원명</button
@@ -3352,7 +3401,10 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             </ol>
             <h3>입력 항목과 버튼</h3>
             <dl class="guide-list">
-              <div><dt>회원 구분</dt><dd>＋ 조건에서 저장한 회원 구분을 선택합니다. all과 정상가는 항상 선택할 수 있습니다.</dd></div>
+              <div><dt>회원 구분</dt><dd>목록에서 선택하거나 직접 입력합니다. all과 정상가는 항상 선택할 수 있고, 새 이름은 일정을 저장하면 추가됩니다.</dd></div>
+              <div><dt>수업담당</dt><dd>레슨을 넘겨준 담당자 이름입니다. 입력하면 외주 레슨이 되어 시간이 겹쳐도 저장되며 청록색으로 표시됩니다.</dd></div>
+              <div><dt>레슨 견적 참고 · 외주 수수료</dt><dd>견적 참고 박스에는 저장된 가격 기준과 합계, 외주 레슨의 내 수수료 결과만 표시됩니다. 수업담당을 입력하면 별도 영역에 담당자 지급액과 수수료 비율(0%·15%·20%·25%·직접) 입력이 나타납니다. 누적 요금 TOTAL에는 내 수수료만 포함되고 지급액은 담당자별로 따로 정리됩니다.</dd></div>
+              <div><dt>담당자 전화번호</dt><dd>수업담당을 입력하면 팀 전화번호 칸을 담당자 번호로 저장합니다.</dd></div>
               <div><dt>레슨 유형</dt><dd>1:1, 1:2, 단체처럼 입력합니다. 저장된 견적 기준과 일치하면 견적을 표시합니다.</dd></div>
               <div><dt>회원명 · 전화번호</dt><dd>회원명을 입력하면 기존 이름을 추천합니다. 추천 이름을 고르면 저장된 전화번호를 불러옵니다. 번호가 다르면 수정할 수 있습니다.</dd></div>
               <div><dt>레슨시간 · 레슨 횟수</dt><dd>기본 시간은 모든 회차에 적용합니다. 회차별 시간은 아래에서 바꿀 수 있습니다. 횟수는 1~20회입니다.</dd></div>
@@ -3391,6 +3443,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               <div><dt>회원명</dt><dd>회원 이름별로 합산합니다. 이름의 띄어쓰기와 전화번호가 달라도 같은 이름은 한 회원으로 합칩니다.</dd></div>
               <div><dt>회원 구분</dt><dd>시즌레슨, 얼리버드, 외주 등 저장한 구분별로 합산합니다.</dd></div>
               <div><dt>누적요금 검색</dt><dd>회원명, 구분, 전화번호, 날짜, 유형, 비고, 금액을 검색합니다. 검색 중에는 일치한 레슨만 집계합니다.</dd></div>
+              <div><dt>TOTAL</dt><dd>환불을 뺀 금액입니다. 외주 레슨은 내 수수료만 포함합니다.</dd></div>
+              <div><dt>담당자별 지급 내역</dt><dd>담당자마다 레슨 횟수, 지급액, 내 수수료를 확인합니다. 취소 레슨은 제외합니다.</dd></div>
               <div><dt>지우기</dt><dd>검색어를 지우고 전체 집계를 다시 표시합니다.</dd></div>
               <div><dt>등록된 레슨</dt><dd>집계에 포함된 레슨 회차 수와 등록 금액 합계를 표시합니다. 환불을 뺀 금액은 TOTAL에서 확인합니다.</dd></div>
               <div><dt>미진행 레슨, 배분금액</dt><dd>아직 진행하지 않은 회차 수와 배분 금액을 표시합니다. 누르면 해당 회차 목록이 열립니다.</dd></div>
@@ -3424,19 +3478,13 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
       </button>
     </nav>
     <div class="modal-backdrop" id="tutorialBackdrop">
-      <div class="modal tutorial-modal" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
-        <div class="modal-head">
-          <div>
-            <h2 id="tutorialTitle">화면 튜토리얼</h2>
-            <div class="modal-sub" id="tutorialSubtitle"></div>
-          </div>
-          <button class="close-btn" id="closeTutorial" aria-label="튜토리얼 닫기">×</button>
-        </div>
+      <div class="modal tutorial-modal" role="dialog" aria-modal="true" aria-labelledby="tutorialStepTitle">
         <div class="tutorial-progress">
           <span id="tutorialStepCount">1 / 1</span>
           <div class="tutorial-progress-track" role="progressbar" aria-label="튜토리얼 진행률" aria-valuemin="0" aria-valuemax="100">
             <div class="tutorial-progress-bar" id="tutorialProgressBar"></div>
           </div>
+          <button class="close-btn" id="closeTutorial" aria-label="튜토리얼 닫기">×</button>
         </div>
         <h3 class="tutorial-step-title" id="tutorialStepTitle"></h3>
         <p class="tutorial-step-copy" id="tutorialStepCopy"></p>
@@ -3606,6 +3654,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           </div>
           <div class="hint" id="presetHint">회원 구분만 필수입니다. 가격은 견적 참고에만 사용합니다. 인당가격 선택 시 레슨 유형의 인원수를 곱해 회당 가격으로 저장합니다.</div>
           <datalist id="lessonTypeOptions"></datalist>
+          <datalist id="categoryOptionList"></datalist>
+          <datalist id="instructorList"></datalist>
           <datalist id="durationOptionList"></datalist>
           <div class="modal-actions">
             <button class="secondary-btn" type="button" id="cancelPreset">취소</button>
@@ -4067,25 +4117,20 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           if ($("#categoryOptionsAdminList")) renderCategoryOptionsAdmin();
         }
         function renderCategorySelect(preferred = "") {
-          const select = $("#category");
-          if (!select) return;
-          const current = preferred || select.value;
+          const input = $("#category");
+          if (!input) return;
           const values = [...categories, "all", "정상가"];
-          select.innerHTML = values.map((x) => `<option value="${escapeAttr(x)}">${escapeHtml(x)}</option>`).join("");
-          select.value = values.includes(current) ? current : values[0];
+          $("#categoryOptionList").innerHTML = values.map((x) => `<option value="${escapeAttr(x)}"></option>`).join("");
+          input.value = preferred || input.value || values[0];
         }
         function selectHistoricalCategory(category) {
           const value = String(category || "");
-          if (!value) return;
-          const select = $("#category");
-          if (!Array.from(select.options).some((x) => x.value === value)) {
-            const option = document.createElement("option");
-            option.value = value;
-            option.textContent = `${value} · 기존 기록`;
-            option.dataset.historicalOnly = "true";
-            select.appendChild(option);
-          }
-          select.value = value;
+          if (value) $("#category").value = value;
+        }
+        function categoryInputValue() {
+          const value = $("#category").value.trim();
+          if (isCommonCategory(value)) return norm(value);
+          return categories.find((x) => norm(x) === norm(value)) || value;
         }
         function normalizePricePreset(p) {
           const oldCount = Number(p?.count) || 1,
@@ -4210,13 +4255,11 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         function renderPresetCategoryList() {
           const currentCategory = $("#category")?.value;
           presets.forEach((x) => { if (!isCommonCategory(x.category)) ensureCategoryOption(x.category); });
-          const categorySelect = $("#category");
-          if (currentCategory && categorySelect && Array.from(categorySelect.options).some((x) => x.value === currentCategory))
-            categorySelect.value = currentCategory;
+          if (currentCategory) $("#category").value = currentCategory;
           const list = $("#presetCategoryList");
           if (list) {
             const categoryValues = [...new Set([
-              ...Array.from($("#category").options).map((x) => x.value),
+              ...categories,
               ...presets.filter((x) => !isCommonCategory(x.category)).map((x) => x.category),
               "all",
               "정상가",
@@ -4226,6 +4269,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           const typeList = $("#lessonTypeOptions"),
             typeValues = [...new Set(["1:1", "1:2", "1:3", "단체", ...presets.map((x) => x.lessonType), ...lessons.map((x) => x.lessonType)].map((x) => String(x || "").trim()).filter(Boolean))];
           if (typeList) typeList.innerHTML = typeValues.map((x) => `<option value="${escapeAttr(x)}"></option>`).join("");
+          const instructorNames = [...new Set(lessons.map((x) => String(x.instructor || "").trim()).filter(Boolean))];
+          $("#instructorList").innerHTML = instructorNames.map((x) => `<option value="${escapeAttr(x)}"></option>`).join("");
           const durationList = $("#durationOptionList"),
             durationValues = [...new Set([...hoursList, ...presets.map((x) => x.duration)].map((x) => String(x || "").trim()).filter(Boolean))];
           if (durationList) durationList.innerHTML = durationValues.map((x) => `<option value="${escapeAttr(x)}"></option>`).join("");
@@ -4628,6 +4673,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             refund = Number(x.refund) || 0,
             hours = durationHours(x.duration);
           return [
+            x.instructor, x.instructor ? "외주" : "",
             x.name,
             x.phone,
             formatPhone(x.phone),
@@ -4792,7 +4838,32 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             `${pending.length.toLocaleString("ko-KR")}회 · ${won(pendingAmount)}`;
           $("#summaryRefund").textContent =
             `${cancelled.length.toLocaleString("ko-KR")}회 · ${won(refund)}`;
-          $("#summaryPaid").textContent = won(gross - refund);
+          // 외주 레슨은 담당자에게 준 금액을 빼고 내 수수료만 합산합니다.
+          const byInstructor = new Map();
+          filtered
+            .filter((x) => x.instructor && x.status !== "취소")
+            .forEach((x) => {
+              const key = norm(x.instructor),
+                g = byInstructor.get(key) || { name: x.instructor.trim(), count: 0, payout: 0, fee: 0, missing: 0 };
+              g.count++;
+              if (x.payout == null) g.missing++;
+              else {
+                g.payout += Number(x.payout) || 0;
+                g.fee += (Number(x.paid) || 0) - (Number(x.refund) || 0) - (Number(x.payout) || 0);
+              }
+              byInstructor.set(key, g);
+            });
+          const instructors = [...byInstructor.values()].sort((a, b) => b.payout - a.payout),
+            payoutTotal = instructors.reduce((sum, g) => sum + g.payout, 0),
+            feeTotal = instructors.reduce((sum, g) => sum + g.fee, 0);
+          $("#summaryPaid").textContent = won(gross - refund - payoutTotal);
+          $("#totalNote").classList.toggle("hidden", !instructors.length);
+          $("#payoutSummary").classList.toggle("hidden", !instructors.length);
+          $("#payoutSummary").innerHTML = `<div class="payout-head"><h2>담당자별 지급 내역</h2><span>지급 합계 <strong>${won(payoutTotal)}</strong></span></div>` +
+            instructors
+              .map((g) => `<div class="payout-row"><div><strong>${escapeHtml(g.name)}</strong><small>${g.count}회${g.missing ? ` · 지급액 미입력 ${g.missing}회` : ""}</small></div><div><strong>${won(g.payout)}</strong><small>내 수수료 ${won(g.fee)}</small></div></div>`)
+              .join("") +
+            (instructors.length ? `<div class="payout-row total"><div><strong>수수료 합계</strong></div><div><strong>${won(feeTotal)}</strong></div></div>` : "");
           $("#summarySearchStatus").textContent = query
             ? `검색 결과 ${filtered.length.toLocaleString("ko-KR")}회차만 요약에 반영 중 · 띄어쓰기는 무시됩니다.`
             : `전체 ${filtered.length.toLocaleString("ko-KR")}회차 기준 · 미진행은 오늘 이후 또는 날짜 미정인 확정 레슨입니다.`;
@@ -4941,9 +5012,14 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         function eventColor(x) {
           if (x.status === "펑크") return ["#b64f64", "#fbe8ec"];
           if (x.status === "취소") return ["#858d99", "#eceff2"];
+          if (x.instructor) return ["#0f9d8a", "#e0f5f1"];
           return catColor(x.category);
         }
         function statusBadge(x) {
+          const out = x.instructor ? '<span class="status-pill outsourced" title="외주로 넘긴 레슨">외주</span>' : "";
+          return out + lessonStateBadge(x);
+        }
+        function lessonStateBadge(x) {
           if (x.status === "펑크")
             return '<span class="status-pill pung" title="펑크">펑</span>';
           if (x.status === "취소")
@@ -5452,7 +5528,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                   !event.target.closest(".list-input-toggle")) closeListInputMenu();
             });
             window.addEventListener("resize", closeListInputMenu);
-            window.addEventListener("scroll", closeListInputMenu, true);
+            window.addEventListener("scroll", (event) => { if (!listInputMenu?.contains(event.target)) closeListInputMenu(); }, true);
             document.addEventListener("keydown", (event) => {
               if (event.key === "Escape") closeListInputMenu();
             });
@@ -6149,6 +6225,45 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           $("#pendingBackdrop").classList.add("open");
           renderUnconfirmed();
         }
+        let payoutRate = null;
+        function updatePayout() {
+          const outsourced = !!$("#instructor").value.trim(),
+            deposit = Number(digits($("#deposit").value)) || 0,
+            input = $("#payout");
+          $("#payoutField").classList.toggle("hidden", !outsourced);
+          $("#feeResult").classList.toggle("hidden", !outsourced);
+          if (payoutRate != null)
+            input.value = deposit ? (deposit - Math.round((deposit * payoutRate) / 100)).toLocaleString("ko-KR") : "";
+          $$("#feeButtons button").forEach((b) => {
+            const active = Number(b.dataset.fee) === payoutRate;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+          const result = $("#feeResult");
+          result.classList.remove("over");
+          if (!input.value) {
+            result.innerHTML = "<span>내 수수료</span><strong>-</strong>";
+            return;
+          }
+          const fee = deposit - Number(digits(input.value));
+          result.classList.toggle("over", fee < 0);
+          result.innerHTML =
+            fee < 0
+              ? "<span>내 수수료</span><strong>-</strong><small>지급액이 실제 입금액보다 큽니다.</small>"
+              : `<span>내 수수료</span><strong>${won(fee)}</strong><small>${deposit ? `${feeText(fee, deposit)} · ` : ""}지급 ${won(deposit - fee)}</small>`;
+        }
+        function feeText(fee, deposit) {
+          return `${((fee / deposit) * 100).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}%`;
+        }
+        function fillPayout(sessions) {
+          const paid = sessions.filter((x) => x.payout != null);
+          payoutRate = sessions[0]?.feeRate ?? null;
+          $("#payout").value = paid.length
+            ? Math.round(paid.reduce((sum, x) => sum + Number(x.payout), 0)).toLocaleString("ko-KR")
+            : "";
+          $("#feeCustom").value = payoutRate != null && ![0, 15, 20, 25].includes(payoutRate) ? payoutRate : "";
+          updatePayout();
+        }
         function syncDepositWithQuote(total) {
           if (editingId || editingPackageKey || depositManuallyEdited) return;
           const input = $("#deposit");
@@ -6174,17 +6289,20 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           const values = durations.map((h) => quoteRate(cat, type, h, count));
           if (values.some((v) => v === null)) {
             syncDepositWithQuote(null);
-            let reason = !rates[cat]
-              ? "해당 회원 구분은 기준 단가가 없습니다."
-              : !["1:1", "1:2"].includes(type)
-                ? "계산기에 해당 레슨 유형 가격표가 없습니다."
-                : "가격 기준 없음";
-            $("#quoteBox").innerHTML =
-              `<strong>가격 기준 없음</strong><br>${reason} 실제 입금액만 기록됩니다.`;
+            updatePayout();
+            if (!rates[cat]) {
+              $("#quotePriceSummary").innerHTML = "<strong>해당 레슨 기준단가 없음</strong>";
+              return;
+            }
+            const reason = !["1:1", "1:2"].includes(type)
+              ? "계산기에 해당 레슨 유형 가격표가 없습니다."
+              : "가격 기준 없음";
+            $("#quotePriceSummary").innerHTML = `<strong>가격 기준 없음</strong><br>${reason} 실제 입금액만 기록됩니다.`;
             return;
           }
           const total = values.reduce((a, b) => a + b, 0);
           syncDepositWithQuote(total);
+          updatePayout();
           const paid = Number(digits($("#deposit").value)) || 0,
             difference = Math.round(total - paid),
             differenceText =
@@ -6199,7 +6317,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                 : difference < 0
                   ? `<br><span style="font-size:10px">실제 입금액이 견적보다 많습니다.</span>`
                   : "";
-          $("#quoteBox").innerHTML =
+          $("#quotePriceSummary").innerHTML =
             `회차별 견적 참고액: <strong>${won(values[0])}${values.length > 1 ? "부터" : ""}</strong><br>전체 견적 참고 합계: <strong>${won(total)}</strong><br>금액 차이 (견적−입금): <strong>${differenceText}</strong>${discountText}`;
         }
         function checkDuplicate() {
@@ -6237,6 +6355,15 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           const d = digits(el.value);
           el.value = d ? Number(d).toLocaleString("ko-KR") : "";
         }
+        function updateInstructorFields() {
+          const outsourced = !!$("#instructor").value.trim();
+          $("#teamPhoneLabel").textContent = outsourced ? "수업담당자 전화번호" : "레슨 제공 팀 전화번호";
+          $("#teamPhone").placeholder = outsourced ? "담당자 번호 (선택)" : "팀 번호 (선택)";
+          $("#teamPhoneHint").textContent = outsourced
+            ? "수업을 맡은 담당자의 번호로 저장합니다."
+            : "캘린더에는 표시하지 않고 레슨 상세정보에서만 확인합니다.";
+          updatePayout();
+        }
         function updateSource() {
           const isOther = $("#category").value === "기타";
           $("#sourceField").classList.toggle("hidden", !isOther);
@@ -6257,8 +6384,10 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           $("#sessionCount").disabled = false;
           $("#defaultDuration").value = "2시간";
           $("#teamPhone").value = "";
+          payoutRate = null;
           $("#sessionList").innerHTML = "";
           setSessionRows(1);
+          updateInstructorFields();
           $("#formHeading").textContent = "레슨 일정 입력";
           $("#formDescription").textContent =
             "확정된 레슨 정보를 입력하면 날짜별 캘린더에 등록됩니다.";
@@ -6287,7 +6416,9 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             a.undated ||
             b.undated ||
             ["펑크", "취소"].includes(a.status) ||
-            ["펑크", "취소"].includes(b.status)
+            ["펑크", "취소"].includes(b.status) ||
+            a.instructor ||
+            b.instructor
           )
             return false;
 if (!a.date || !a.start || !b.date || !b.start) return false;
@@ -6317,7 +6448,8 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           e.preventDefault();
           const packageEditing = !!editingPackageKey,
             wasEditing = !!editingId || packageEditing,
-            category = $("#category").value,
+            category = categoryInputValue(),
+            instructor = $("#instructor").value.trim(),
             type = $("#lessonType").value,
             count = Number($("#sessionCount").value),
             name = $("#memberName").value.trim(),
@@ -6331,7 +6463,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
               ? packageSessionsForKey(editingPackageKey)
               : [];
           if (!category) {
-            showToast("＋ 조건에서 회원 구분을 먼저 추가해 주세요.");
+            showToast("회원 구분을 선택하거나 입력해 주세요.");
             return;
           }
           if (!name) {
@@ -6367,6 +6499,18 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
             );
             return;
           }
+          const payout = instructor && $("#payout").value ? Number(digits($("#payout").value)) : null,
+            feeRate = payout == null ? null : payoutRate,
+            payoutAt = (index) =>
+              payout == null
+                ? null
+                : index === count - 1
+                  ? payout - Math.floor(payout / count) * (count - 1)
+                  : Math.floor(payout / count);
+          if (payout != null && payout > deposit) {
+            showToast("담당자에게 준 금액이 실제 입금액보다 큽니다.");
+            return;
+          }
           const excludedIds = new Set([
               ...(editingId ? [editingId] : []),
               ...editingGroup.map((x) => x.id),
@@ -6380,11 +6524,12 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
                   : "",
             candidateAt = (index) => ({
               ...rows[index],
+              instructor,
               status: statusAt(index),
             });
           for (let i = 0; i < rows.length; i++) {
             for (let j = 0; j < i; j++)
-              if (overlaps(candidateAt(i), candidateAt(j))) {
+              if (overlaps({ ...candidateAt(i), instructor: "" }, { ...candidateAt(j), instructor: "" })) {
                 showToast(`${i + 1}회와 ${j + 1}회 일정이 서로 겹칩니다.`);
                 return;
               }
@@ -6394,6 +6539,21 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
                 `${fmtDate(rows[i].date, false)} ${rows[i].start} 일정이 기존 ${collision.name} 레슨과 겹칩니다.`,
               );
               return;
+            }
+          }
+          if (instructor) {
+            // 저장은 가능하며, 같은 담당자의 시간이 겹치면 한 번만 알려줍니다.
+            const mine = (x) => ({ ...x, instructor: "" });
+            for (let i = 0; i < rows.length; i++) {
+              const same = existing.find(
+                (x) => norm(x.instructor) === norm(instructor) && overlaps(mine(candidateAt(i)), mine(x)),
+              );
+              if (same) {
+                alert(
+                  `${instructor} 담당자에게 같은 시간에 넘긴 레슨이 있습니다.\n\n${fmtDate(same.date, false)} ${same.start} · ${same.name} · ${same.duration}`,
+                );
+                break;
+              }
             }
           }
           const totalQuote = rows.reduce((sum, s) => {
@@ -6457,12 +6617,15 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
                 teamPhone,
                 category,
                 sourceName,
+                instructor,
                 lessonType: type,
                 note,
                 sessionNote: rows[0].sessionNote,
                 quote: q,
                 quoteTotal: q == null ? null : base.quoteTotal,
                 paid: deposit,
+                payout,
+                feeRate,
                 updatedAt: new Date().toISOString(),
               };
             }
@@ -6530,10 +6693,13 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
                   teamPhone,
                   category,
                   sourceName,
+                  instructor,
                   lessonType: type,
                   note,
                   sessionNote: session.sessionNote,
                   paid: sessionPaid,
+                  payout: payoutAt(i),
+                  feeRate,
                   refund: Number(base?.refund) || 0,
                   quote,
                   createdAt: base?.createdAt || now,
@@ -6565,10 +6731,13 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
                 teamPhone,
                 category,
                 sourceName,
+                instructor,
                 lessonType: type,
                 note,
                 sessionNote: session.sessionNote,
                 paid: sessionPaid,
+                payout: payoutAt(i),
+                feeRate,
                 refund: 0,
                 quote,
                 createdAt: new Date().toISOString(),
@@ -6579,6 +6748,8 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
             ? editReturnScreen || "calendarScreen"
             : "calendarScreen";
           save();
+          ensureCategoryOption(category);
+          renderPresetCategoryList();
           const firstDated = rows.find((session) => !session.undated);
           if (firstDated) {
             selectedDate = firstDated.date;
@@ -6804,10 +6975,13 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           inputScreen: {
             title: "입력",
             steps: [
-              ["회원 구분", "회원 구분은 가격 기준입니다. 얼리버드, 다른 팀 레슨 등을 설정해 가격 정보를 등록해 둘 수 있습니다.", "#category"],
+              ["회원 구분", "회원 구분은 가격 기준입니다. 얼리버드, 정상가, 다른 팀 레슨 등을 설정해 가격 정보를 등록해 둘 수 있습니다. 목록에서 고르거나 직접 입력할 수 있고, 새 이름은 일정을 저장하면 목록에 추가됩니다.", "#category"],
+              ["수업담당", "다른 사람에게 넘긴 레슨이면 담당자 이름을 입력합니다. 외주 레슨으로 저장되어 시간이 겹쳐도 등록되고, 캘린더에 청록색과 외주 표시로 나타납니다.", "#instructor"],
+              ["담당자 전화번호", "수업담당을 입력하면 이 칸은 담당자 전화번호가 됩니다. 비워 두면 레슨 제공 팀 전화번호입니다.", "#teamPhone"],
               ["금액", "실제 받은 총액을 입력합니다. 저장된 견적이 있으면 자동 표시되며 금액은 직접 바꿀 수 있습니다.", "#deposit"],
+              ["가격 기준과 내 수수료", "저장된 레슨 가격 기준과 실제 입금 대비 차액이 견적 참고 박스에 표시됩니다. 외주 레슨의 내 수수료 결과만 이 박스에 더해집니다. 수업담당을 입력하면 별도 영역에 담당자 지급액을 입력하거나 0%·15%·20%·25%·직접 비율을 선택할 수 있습니다.", "#quoteBox"],
               ["회차별 일정", "각 회차의 날짜·시작 시간·레슨시간을 입력합니다. 날짜 미정은 체크하고 회차 비고를 씁니다.", "#sessionList .session-entry, #sessionList"],
-              ["운영 시간과 중복", "레슨 전체가 운영 시간 안에 끝나야 합니다. 시간이 겹치면 저장되지 않습니다.", "#sessionList .session-entry, #sessionList"],
+              ["운영 시간과 중복", "레슨 전체가 운영 시간 안에 끝나야 합니다. 내 레슨끼리 시간이 겹치면 저장되지 않습니다. 수업담당을 입력한 외주 레슨은 겹쳐도 저장되며, 같은 담당자의 시간이 겹치면 알림이 한 번 뜹니다.", "#sessionList .session-entry, #sessionList"],
               ["일정 삽입", "확인 창에서 입력 내용을 점검한 뒤 일정을 저장합니다.", "#submitBtn"],
               ["＋ 조건 열기", "입력 시트에서 ＋ 조건을 눌러 회원 구분과 견적 기준을 저장합니다. 다음 단계부터 실제 저장 창을 열어 각 입력 항목을 가리킵니다.", "#addPresetBtn"],
               ["회원 구분 입력", "＋ 조건 저장 창이 열려 있습니다. 회원 구분만 필수입니다. all은 공통 기준, 정상가는 할인 비교 기준으로 입력합니다.", "#presetCategory", "preset"],
@@ -6833,6 +7007,8 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
             title: "누적 요금",
             steps: [
               ["합산 기준", "회원명 또는 회원 구분을 눌러 집계 기준을 바꿉니다.", "#membersScreen .stats-row .segmented"],
+              ["TOTAL", "환불을 뺀 금액입니다. 외주로 넘긴 레슨은 담당자에게 준 금액을 빼고 내 수수료만 포함합니다.", "#summaryPaid"],
+              ["담당자별 지급 내역", "외주 레슨이 있으면 담당자별 횟수, 지급액, 내 수수료를 보여줍니다.", "#payoutSummary:not(.hidden), #summaryPaid"],
               ["검색", "회원명·전화번호·구분·일정·비고·금액을 검색합니다. 검색 결과만 집계에 반영됩니다.", "#summarySearch"],
               ["미진행 레슨", "카드를 누르면 아직 진행하지 않은 회차와 배분 금액을 확인합니다.", "#pendingSummaryCard"],
               ["레슨 묶음", "한 번에 등록한 회차는 한 묶음입니다. 묶음을 눌러 전체 회차를 확인합니다.", "#packageResults .package-result-card, #packageResults"],
@@ -6970,10 +7146,6 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
             }
           }
           const pct = Math.round(((activeTutorialStep + 1) / flow.steps.length) * 100);
-          $("#tutorialTitle").textContent = `${flow.title} 튜토리얼`;
-          $("#tutorialSubtitle").textContent = mode === "preset"
-            ? "＋ 조건 창을 띄워 설명 중인 항목을 노란 테두리로 가리킵니다."
-            : "현재 설명 중인 버튼·영역은 노란 테두리로 표시되며 화면 안으로 자동 이동합니다.";
           $("#tutorialStepCount").textContent = `${activeTutorialStep + 1} / ${flow.steps.length}`;
           $("#tutorialStepTitle").textContent = heading;
           $("#tutorialStepCopy").textContent = copy;
@@ -7151,10 +7323,14 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
                 `${x.sessionIndex || 1} / ${x.packageCount || sessions.length}회`,
               ],
               ["회원 전화번호", x.phone || "미입력"],
-              ["레슨 제공 팀 전화번호", x.teamPhone ? formatPhone(x.teamPhone) : "미입력"],
+              ...(x.instructor ? [["수업담당", `${x.instructor} (외주)`]] : []),
+              [x.instructor ? "수업담당자 전화번호" : "레슨 제공 팀 전화번호", x.teamPhone ? formatPhone(x.teamPhone) : "미입력"],
               ["실제 입금 배분", won(gross)],
               ["환불 금액", won(refund)],
               ["환불 차감 후", won(gross - refund)],
+              ...(x.instructor && x.payout != null
+                ? [["담당자 지급액", won(x.payout)], ["내 수수료", won(gross - refund - x.payout)]]
+                : []),
               ["시간당 실제 입금", durationHours(x.duration) ? won(gross / durationHours(x.duration)) : "계산 불가"],
               ["견적 참고액", q],
               ["비고", x.note || "없음"],
@@ -7265,6 +7441,9 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
             .toLocaleString("ko-KR");
           $("#note").value = first.note || "";
           $("#sourceName").value = first.sourceName || "";
+          $("#instructor").value = first.instructor || "";
+          updateInstructorFields();
+          fillPayout(sessions);
           $("#sessionList").innerHTML = "";
           setSessionRows(sessions.length, sessions);
           $("#formHeading").textContent =
@@ -7305,6 +7484,9 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           );
           $("#note").value = x.note || "";
           $("#sourceName").value = x.sourceName || "";
+          $("#instructor").value = x.instructor || "";
+          updateInstructorFields();
+          fillPayout([x]);
           $("#sessionList").innerHTML = "";
           setSessionRows(1, [x]);
           $("#sessionList .session-date").disabled = !!x.undated;
@@ -7899,9 +8081,18 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
             openDetail(activeLessonId);
           scheduleCompletionRefresh();
         });
-        $("#category").addEventListener("change", () => {
-          updateSource();
-          updateQuote();
+        ["input", "change"].forEach((type) =>
+          $("#category").addEventListener(type, () => {
+            updateSource();
+            updateQuote();
+          }),
+        );
+        $("#instructor").addEventListener("input", updateInstructorFields);
+        $("#instructor").addEventListener("change", () => {
+          // 이전에 맡긴 담당자면 비어 있는 전화번호를 채웁니다.
+          const name = norm($("#instructor").value),
+            last = [...lessons].reverse().find((x) => name && norm(x.instructor) === name && x.teamPhone);
+          if (last && !$("#teamPhone").value) $("#teamPhone").value = formatPhone(last.teamPhone);
         });
         $("#lessonType").addEventListener("change", updateQuote);
         $("#sessionCount").addEventListener("change", () => {
@@ -7995,6 +8186,27 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           depositAutofilled = false;
           formatMoneyInput($("#deposit"));
           updateQuote();
+        });
+        $("#payout").addEventListener("input", () => {
+          payoutRate = null;
+          $("#feeCustom").value = "";
+          formatMoneyInput($("#payout"));
+          updatePayout();
+        });
+        $("#feeButtons").addEventListener("click", (e) => {
+          const button = e.target.closest("[data-fee]");
+          if (!button) return;
+          payoutRate = Number(button.dataset.fee);
+          $("#feeCustom").value = "";
+          updatePayout();
+        });
+        $("#feeCustom").addEventListener("input", () => {
+          const el = $("#feeCustom");
+          el.value = el.value.replace(/[^\d.]/g, "");
+          const value = parseFloat(el.value);
+          payoutRate = value >= 0 && value <= 100 ? value : null;
+          if (payoutRate == null) $("#payout").value = "";
+          updatePayout();
         });
         $("#lessonForm").addEventListener("submit", formSubmit);
         $("#cancelEditBtn").addEventListener("click", () => {
@@ -8289,6 +8501,110 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           apply(next);
           try { localStorage.setItem("slopeLessonCalendar_theme", next); } catch {}
         });
+      })();
+    </script>
+    <script>
+      // 모든 선택창을 레슨 횟수와 같은 작은 목록으로 표시합니다.
+      (() => {
+        const menu = document.createElement("div");
+        menu.id = "optionMenu";
+        menu.className = "session-count-menu hidden";
+        menu.setAttribute("role", "listbox");
+        document.body.appendChild(menu);
+        let anchor = null;
+        function close() {
+          anchor = null;
+          menu.classList.add("hidden");
+        }
+        function place() {
+          if (!anchor || !anchor.isConnected || !anchor.getClientRects().length) return close();
+          const r = anchor.getBoundingClientRect(),
+            height = window.visualViewport?.height || innerHeight,
+            below = height - r.bottom - 8,
+            above = r.top - 8,
+            up = below < Math.min(menu.scrollHeight, 238) && above > below,
+            max = Math.max(80, Math.min(238, up ? above : below)),
+            width = Math.max(r.width, 96);
+          menu.style.width = width + "px";
+          menu.style.maxHeight = max + "px";
+          menu.style.left = Math.max(8, Math.min(r.left, innerWidth - width - 8)) + "px";
+          menu.style.top = (up ? r.top - Math.min(menu.scrollHeight + 2, max) - 4 : r.bottom + 4) + "px";
+        }
+        function open(el) {
+          const items = [...el.options].filter((o) => !o.hidden).map((o) => ({ value: o.value, label: o.textContent, disabled: o.disabled }));
+          if (!items.length) return close();
+          anchor = el;
+          menu.replaceChildren(
+            ...items.map((item) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "session-count-option";
+              b.setAttribute("role", "option");
+              b.setAttribute("aria-selected", String(item.value === el.value));
+              b.dataset.value = item.value;
+              b.textContent = item.label;
+              b.disabled = !!item.disabled;
+              return b;
+            }),
+          );
+          menu.classList.remove("hidden");
+          menu.scrollTop = 0;
+          place();
+          const selected = menu.querySelector('[aria-selected="true"]');
+          if (selected) menu.scrollTop = selected.offsetTop - menu.clientHeight / 2 + 19;
+        }
+        menu.addEventListener("mousedown", (e) => e.preventDefault());
+        menu.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const b = e.target.closest("button");
+          if (!b || !anchor) return;
+          const el = anchor;
+          el.value = b.dataset.value;
+          close();
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        const selectAt = (e) =>
+          e.target instanceof Element && e.clientX
+            ? [...e.target.querySelectorAll("select:not(.session-count-native)")].find((el) => {
+                const r = el.getBoundingClientRect();
+                return r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+              })
+            : null;
+        document.addEventListener(
+          "click",
+          (e) => {
+            if (menu.contains(e.target)) return;
+            const select = selectAt(e);
+            if (!select) return close();
+            e.preventDefault();
+            if (select.disabled || anchor === select) return close();
+            select.focus({ preventScroll: true });
+            open(select);
+          },
+          true,
+        );
+        document.addEventListener("focusout", (e) => {
+          if (e.target === anchor) setTimeout(() => document.activeElement !== anchor && close(), 150);
+        });
+        document.addEventListener(
+          "keydown",
+          (e) => {
+            if (anchor && e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              close();
+            } else if (e.target.tagName === "SELECT" && ["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key)) {
+              e.preventDefault();
+              open(e.target);
+              menu.querySelector('[aria-selected="true"], button')?.focus();
+            } else if (anchor && e.key === "Tab") close();
+          },
+          true,
+        );
+        addEventListener("scroll", (e) => e.target !== menu && anchor && place(), true);
+        addEventListener("resize", () => anchor && place());
+        window.visualViewport?.addEventListener("resize", () => anchor && place());
       })();
     </script>
   </body>
