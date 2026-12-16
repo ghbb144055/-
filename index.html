@@ -1233,7 +1233,7 @@
         flex: 0 0 auto;
       }
       .member-admin-controls { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; margin-left: auto; }
-      #categoryOptionsAdminList .member-admin-controls { gap: 14px; }
+      #categoryOptionsAdminList .member-admin-controls { gap: 20px; }
       .member-admin-edit {
         border: 1px solid #cbd8fa;
         background: #f3f6ff;
@@ -1245,9 +1245,9 @@
       }
       .member-admin-drag-handle {
         display: grid;
-        width: 40px;
+        width: 34px;
         height: 40px;
-        flex: 0 0 40px;
+        flex: 0 0 34px;
         place-items: center;
         padding: 0;
         border: 1px dashed var(--line);
@@ -1259,7 +1259,7 @@
         user-select: none;
         transition: transform .12s ease, background .12s ease, box-shadow .12s ease;
       }
-      .member-admin-drag-handle svg { width: 18px; height: 20px; fill: currentColor; }
+      .member-admin-drag-handle svg { width: 16px; height: 20px; fill: currentColor; }
       .member-admin-drag-handle:not(:disabled):hover,
       .member-admin-drag-handle.dragging { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
       .member-admin-drag-handle:active { cursor: grabbing; }
@@ -1277,7 +1277,7 @@
       @media (max-width: 480px) {
         #categoryOptionsAdminList .member-admin-row { align-items: center; flex-wrap: nowrap; gap: 8px; }
         #categoryOptionsAdminList .member-admin-copy { flex: 1 1 auto; }
-        #categoryOptionsAdminList .member-admin-controls { gap: 10px; }
+        #categoryOptionsAdminList .member-admin-controls { gap: 14px; }
         #categoryOptionsAdminList .member-admin-actions { gap: 4px; }
         #categoryOptionsAdminList .member-admin-edit,
         #categoryOptionsAdminList .member-admin-delete { max-width: 76px; padding: 7px 6px; font-size: 10px; white-space: normal; }
@@ -4239,9 +4239,9 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             placeholder = state.placeholder;
           if ((before && placeholder.nextElementSibling === before) || (!before && root.lastElementChild === placeholder)) return;
           const rows = [...root.querySelectorAll("[data-category-order-row]")].filter((row) => row !== state.row),
-            runningAnimations = rows.flatMap((row) => typeof row.getAnimations === "function" ? row.getAnimations() : []);
-          runningAnimations.forEach((animation) => animation.cancel());
-          const oldTops = new Map(rows.map((row) => [row, row.getBoundingClientRect().top]));
+            oldTops = new Map(rows.map((row) => [row, row.getBoundingClientRect().top]));
+          rows.flatMap((row) => typeof row.getAnimations === "function" ? row.getAnimations() : [])
+            .forEach((animation) => animation.cancel());
           if (before) root.insertBefore(placeholder, before);
           else root.appendChild(placeholder);
           rows.forEach((row) => {
