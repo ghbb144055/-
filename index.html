@@ -4304,7 +4304,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             state.autoScrollLastTime = 0;
             return;
           }
-          positionCategoryDrag(state, state.lastClientY);
+          // 자동 스크롤 중에는 목록만 스크롤한다. placeholder와 이웃 행은
+          // 포인터 이동 이벤트에서만 재배치해 스크롤 프레임과 FLIP 애니메이션을 분리한다.
           state.autoScrollFrame = requestAnimationFrame((nextTimestamp) => categoryAutoScrollTick(state, nextTimestamp));
         }
         function requestCategoryAutoScroll(state) {
