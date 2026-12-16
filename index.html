@@ -1241,22 +1241,32 @@
         font-size: 11px;
         font-weight: 800;
       }
-      .member-admin-order {
+      .member-admin-drag-handle {
         display: grid;
-        width: 34px;
-        height: 36px;
-        flex: 0 0 34px;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
         place-items: center;
         padding: 0;
         border: 1px solid var(--line);
         border-radius: 9px;
         background: var(--paper);
         color: var(--muted);
-        font-size: 15px;
-        font-weight: 900;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
       }
-      .member-admin-order:not(:disabled):hover { border-color: var(--blue); color: var(--blue); }
-      .member-admin-order:disabled { opacity: .38; cursor: not-allowed; }
+      .member-admin-drag-handle svg { width: 18px; height: 20px; fill: currentColor; }
+      .member-admin-drag-handle:not(:disabled):hover,
+      .member-admin-drag-handle.dragging { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+      .member-admin-drag-handle:active { cursor: grabbing; }
+      .member-admin-drag-handle:disabled { opacity: .38; cursor: not-allowed; }
+      .member-admin-row.category-order-dragging { z-index: 100002; opacity: .96; border-color: var(--blue); background: var(--paper); box-shadow: 0 14px 34px #10182855; transform: scale(1.015) rotate(-.4deg); pointer-events: none; will-change: left, top, transform; }
+      .member-admin-row.category-order-drop-before { border-top: 3px solid var(--blue); }
+      .member-admin-row.category-order-drop-after { border-bottom: 3px solid var(--blue); }
+      .category-order-placeholder { min-height: 44px; border: 2px dashed var(--blue); border-radius: 13px; background: var(--blue-soft); opacity: .78; }
+      .category-order-placeholder::after { display: grid; height: 100%; min-height: 44px; place-items: center; content: "여기에 놓기"; color: var(--blue); font-size: 11px; font-weight: 850; }
+      #categoryOptionsAdminList > .member-admin-row[data-category-order-row] { transition: transform 140ms ease; }
       @media (max-width: 480px) {
         #categoryOptionsAdminList .member-admin-row { align-items: flex-start; flex-wrap: wrap; }
         #categoryOptionsAdminList .member-admin-copy { flex: 1 1 100%; }
@@ -2756,7 +2766,9 @@ html[data-theme="dark"] .segmented button.active { background: rgba(28, 32, 41, 
 html[data-theme="dark"] .member-admin-row { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); }
 html[data-theme="dark"] .member-admin-copy small { color: var(--muted); }
 html[data-theme="dark"] .member-admin-edit { border: 1px solid rgba(39, 48, 73, 1); background: rgba(27, 33, 51, 1); color: rgba(152, 175, 221, 1); }
-html[data-theme="dark"] .member-admin-order { border-color: var(--line); background: rgba(27, 33, 51, 1); color: var(--muted); }
+html[data-theme="dark"] .member-admin-drag-handle { border-color: var(--line); background: rgba(27, 33, 51, 1); color: var(--muted); }
+html[data-theme="dark"] .member-admin-drag-handle:not(:disabled):hover,
+html[data-theme="dark"] .member-admin-drag-handle.dragging { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
 html[data-theme="dark"] .member-admin-delete { border: 1px solid rgba(81, 44, 47, 1); background: rgba(49, 26, 26, 1); color: rgba(220, 148, 156, 1); }
 html[data-theme="dark"] .member-card { background: rgba(28, 32, 41, 1); border: 1px solid var(--line); }
 html[data-theme="dark"] .member-card:hover { border-color: rgba(46, 57, 85, 1); }
@@ -3701,9 +3713,9 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         </div>
         <div class="summary-search-status" id="adminSearchStatus" aria-live="polite"></div>
         <section style="margin-top: 16px">
-          <div class="form-title"><h2>회원 구분 선택지</h2><span>↑↓ 버튼으로 입력 순서 조정</span></div>
+          <div class="form-title"><h2>회원 구분 선택지</h2><span>점무늬 핸들을 잡고 드래그</span></div>
           <div class="member-list" id="categoryOptionsAdminList"></div>
-          <div class="hint">항목 오른쪽의 ↑·↓ 버튼으로 입력 시 선택 목록 순서를 바꿉니다. 검색 중에는 순서 조정이 잠시 비활성화됩니다. all·정상가는 기본 선택지라 항상 목록 맨 아래에 표시됩니다. 회원 구분은 ‘＋ 조건’에서 견적 기준을 저장하면 추가됩니다. 선택지를 삭제하면 해당 구분의 견적 기준도 제거되지만, 기존 레슨 기록은 유지됩니다. 일정까지 지우려면 아래 ‘회원 구분별 저장 내역’에서 전체 삭제를 선택하세요.</div>
+          <div class="hint">항목 오른쪽 점무늬 핸들을 누른 채 위아래로 드래그해 입력 시 선택 순서를 바꿉니다. all·정상가도 이 목록에서 함께 이동할 수 있습니다. 검색 중에는 순서 조정이 잠시 비활성화됩니다. 회원 구분은 ‘＋ 조건’에서 견적 기준을 저장하면 추가됩니다. 선택지를 삭제하면 해당 구분의 견적 기준도 제거되지만, 기존 레슨 기록은 유지됩니다. 일정까지 지우려면 아래 ‘회원 구분별 저장 내역’에서 전체 삭제를 선택하세요.</div>
         </section>
         <section style="margin-top: 16px">
           <div class="form-title"><h2>회원명별 정보</h2><span>같은 이름의 모든 전화번호 기록</span></div>
@@ -3954,6 +3966,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           SETTINGS_STORE = "slopeLessonCalendar_settings_v1",
           PRESET_STORE = "slopeLessonCalendar_presets_v1",
           CATEGORY_STORE = "slopeLessonCalendar_categories_v1",
+          CATEGORY_ORDER_STORE = "slopeLessonCalendar_categoryOptionOrder_v1",
           DEFAULT_CATEGORIES = [];
         let START = DEFAULT_START,
           END = DEFAULT_END;
@@ -4089,8 +4102,10 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         const $ = (s) => document.querySelector(s),
           $$ = (s) => Array.from(document.querySelectorAll(s));
         let categories = loadCategories(),
+          categoryOptionOrder = loadCategoryOptionOrder(categories),
           lessons = load(),
           presets = loadPresets(),
+          categoryDragState = null,
           pendingSettingsDelete = null,
           pendingSettingsEdit = null,
           editingPresetId = null,
@@ -4132,23 +4147,166 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             return [...DEFAULT_CATEGORIES];
           }
         }
+        function loadCategoryOptionOrder(baseCategories) {
+          const available = [...baseCategories, "all", "정상가"].map(norm),
+            uniqueAvailable = [...new Set(available)];
+          try {
+            const saved = JSON.parse(localStorage.getItem(CATEGORY_ORDER_STORE) || "null"),
+              validSaved = Array.isArray(saved) ? saved.map((x) => norm(String(x || ""))).filter((x) => uniqueAvailable.includes(x)) : [];
+            return [...new Set([...validSaved, ...uniqueAvailable])];
+          } catch {
+            return uniqueAvailable;
+          }
+        }
+        function saveCategoryOptionOrder() {
+          localStorage.setItem(CATEGORY_ORDER_STORE, JSON.stringify(categoryOptionOrder));
+        }
+        function orderedCategoryOptions() {
+          const available = [...categories, "all", "정상가"],
+            byKey = new Map(available.map((label) => [norm(label), label])),
+            validKeys = [...byKey.keys()],
+            retainedOrder = [...new Set(categoryOptionOrder.filter((key) => byKey.has(key)))],
+            missingKeys = validKeys.filter((key) => !retainedOrder.includes(key)),
+            commonTailIndex = retainedOrder.findIndex((key, index) => isCommonCategory(key) && retainedOrder.slice(index).every(isCommonCategory)),
+            nextOrder = commonTailIndex >= 0
+              ? [...retainedOrder.slice(0, commonTailIndex), ...missingKeys.filter((key) => !isCommonCategory(key)), ...retainedOrder.slice(commonTailIndex), ...missingKeys.filter(isCommonCategory)]
+              : [...retainedOrder, ...missingKeys];
+          if (JSON.stringify(nextOrder) !== JSON.stringify(categoryOptionOrder)) {
+            categoryOptionOrder = nextOrder;
+            saveCategoryOptionOrder();
+          }
+          return categoryOptionOrder.map((key) => byKey.get(key)).filter(Boolean);
+        }
+        function renameCategoryOptionOrder(oldKey, newLabel) {
+          const index = categoryOptionOrder.indexOf(oldKey),
+            newKey = norm(newLabel);
+          if (index < 0 || !newKey) return;
+          const duplicate = categoryOptionOrder.indexOf(newKey);
+          if (duplicate >= 0 && duplicate !== index) categoryOptionOrder.splice(index, 1);
+          else categoryOptionOrder[index] = newKey;
+          saveCategoryOptionOrder();
+        }
         function saveCategories(preferred = "") {
           categories = categories.filter((x) => !isCommonCategory(x));
           localStorage.setItem(CATEGORY_STORE, JSON.stringify(categories));
+          orderedCategoryOptions();
           renderCategorySelect(preferred);
           if ($("#categoryOptionsAdminList")) renderCategoryOptionsAdmin();
         }
         function moveCategoryOption(categoryKey, step) {
-          const from = categories.findIndex((x) => norm(x) === categoryKey),
+          orderedCategoryOptions();
+          const from = categoryOptionOrder.indexOf(categoryKey),
             to = from + step;
-          if (from < 0 || to < 0 || to >= categories.length) return;
-          [categories[from], categories[to]] = [categories[to], categories[from]];
-          saveCategories();
+          if (from < 0 || to < 0 || to >= categoryOptionOrder.length) return;
+          [categoryOptionOrder[from], categoryOptionOrder[to]] = [categoryOptionOrder[to], categoryOptionOrder[from]];
+          saveCategoryOptionOrder();
+          renderCategorySelect();
+          const root = $("#categoryOptionsAdminList");
+          if (root) {
+            renderCategoryOptionsAdmin();
+            [...root.querySelectorAll("[data-category-drag-key]")]
+              .find((button) => button.dataset.categoryDragKey === categoryKey)
+              ?.focus({ preventScroll: true });
+          }
+        }
+        function clearCategoryOptionDragVisuals() {
+          $("#categoryOptionsAdminList")?.querySelectorAll(".category-order-dragging, .category-order-drop-before, .category-order-drop-after")
+            .forEach((row) => row.classList.remove("category-order-dragging", "category-order-drop-before", "category-order-drop-after"));
+          $("#categoryOptionsAdminList")?.querySelectorAll(".member-admin-drag-handle.dragging")
+            .forEach((handle) => handle.classList.remove("dragging"));
+        }
+        function resetCategoryDragRow(state) {
+          state.row.classList.remove("category-order-dragging");
+          state.handle.classList.remove("dragging");
+          ["position", "left", "top", "width", "margin", "z-index", "pointer-events", "transform", "transform-origin"].forEach((property) => state.row.style.removeProperty(property));
+        }
+        function moveCategoryPlaceholder(state, before) {
+          const root = state.root,
+            placeholder = state.placeholder;
+          if ((before && placeholder.nextElementSibling === before) || (!before && root.lastElementChild === placeholder)) return;
+          const rows = [...root.querySelectorAll("[data-category-order-row]")].filter((row) => row !== state.row),
+            oldTops = new Map(rows.map((row) => [row, row.getBoundingClientRect().top]));
+          if (before) root.insertBefore(placeholder, before);
+          else root.appendChild(placeholder);
+          rows.forEach((row) => {
+            const delta = oldTops.get(row) - row.getBoundingClientRect().top;
+            if (Math.abs(delta) > 1 && typeof row.animate === "function")
+              row.animate([{ transform: `translateY(${delta}px)` }, { transform: "translateY(0)" }], { duration: 145, easing: "cubic-bezier(.2,.8,.2,1)" });
+          });
+        }
+        function startCategoryOptionDrag(event) {
+          const handle = event.target.closest("[data-category-drag-key]");
+          if (!handle || handle.disabled || (event.button !== undefined && event.button !== 0)) return;
+          if (norm($("#adminSearch")?.value || "")) return;
+          const row = handle.closest("[data-category-order-row]");
+          if (!row) return;
+          event.preventDefault();
+          handle.focus({ preventScroll: true });
+          try { handle.setPointerCapture(event.pointerId); } catch {}
+          const root = $("#categoryOptionsAdminList"),
+            rect = row.getBoundingClientRect(),
+            placeholder = document.createElement("div");
+          placeholder.className = "category-order-placeholder";
+          placeholder.setAttribute("aria-hidden", "true");
+          placeholder.style.height = `${rect.height}px`;
+          root.insertBefore(placeholder, row);
+          categoryDragState = { pointerId: event.pointerId, sourceKey: handle.dataset.categoryDragKey, root, row, handle, placeholder, grabOffsetX: event.clientX - rect.left, grabOffsetY: event.clientY - rect.top };
+          row.style.position = "fixed";
+          row.style.left = `${rect.left}px`;
+          row.style.top = `${rect.top}px`;
+          row.style.width = `${rect.width}px`;
+          row.style.margin = "0";
+          row.style.zIndex = "100002";
+          row.style.pointerEvents = "none";
+          row.style.transform = "scale(1.015) rotate(-.4deg)";
+          row.style.transformOrigin = "center";
+          row.classList.add("category-order-dragging");
+          handle.classList.add("dragging");
+        }
+        function updateCategoryOptionDrag(event) {
+          const state = categoryDragState;
+          if (!state || state.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          const rowRect = state.row.getBoundingClientRect(),
+            left = Math.max(8, Math.min(event.clientX - state.grabOffsetX, window.innerWidth - rowRect.width - 8)),
+            top = Math.max(8, Math.min(event.clientY - state.grabOffsetY, window.innerHeight - rowRect.height - 8));
+          state.row.style.left = `${left}px`;
+          state.row.style.top = `${top}px`;
+          const rows = [...state.root.querySelectorAll("[data-category-order-row]")].filter((row) => row !== state.row),
+            before = rows.find((row) => event.clientY < row.getBoundingClientRect().top + row.getBoundingClientRect().height / 2) || null;
+          moveCategoryPlaceholder(state, before);
+        }
+        function finishCategoryOptionDrag(event) {
+          const state = categoryDragState;
+          if (!state || state.pointerId !== event.pointerId) return;
+          categoryDragState = null;
+          const nextOrder = [...state.root.children]
+            .filter((item) => item === state.placeholder || (item.matches("[data-category-order-row]") && item !== state.row))
+            .map((item) => item === state.placeholder ? state.sourceKey : item.dataset.categoryOrderRow);
+          state.root.insertBefore(state.row, state.placeholder);
+          state.placeholder.remove();
+          resetCategoryDragRow(state);
+          categoryOptionOrder = nextOrder;
+          saveCategoryOptionOrder();
+          clearCategoryOptionDragVisuals();
+          renderCategorySelect();
+          if ($("#categoryOptionsAdminList")) renderCategoryOptionsAdmin();
+        }
+        function cancelCategoryOptionDrag(event) {
+          if (categoryDragState && categoryDragState.pointerId === event.pointerId) {
+            const state = categoryDragState;
+            categoryDragState = null;
+            state.root.insertBefore(state.row, state.placeholder);
+            state.placeholder.remove();
+            resetCategoryDragRow(state);
+            clearCategoryOptionDragVisuals();
+            renderCategoryOptionsAdmin();
+          }
         }
         function renderCategorySelect(preferred = "") {
           const input = $("#category");
           if (!input) return;
-          const values = [...categories, "all", "정상가"];
+          const values = orderedCategoryOptions();
           $("#categoryOptionList").innerHTML = values.map((x) => `<option value="${escapeAttr(x)}"></option>`).join("");
           input.value = preferred || input.value || values[0];
         }
@@ -5387,6 +5545,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             }
             if (norm(category) !== categoryOriginKey) {
               lessons = lessons.map((x) => norm(x.category) === categoryOriginKey ? { ...x, category, updatedAt: now } : x);
+              renameCategoryOptionOrder(categoryOriginKey, category);
               categories = [...new Set(categories.map((x) => norm(x) === categoryOriginKey ? category : x))];
               presets = presets.map((x) => norm(x.category) === categoryOriginKey ? { ...x, category, updatedAt: now } : x);
               saveCategories(category);
@@ -5455,15 +5614,18 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           const root = $("#categoryOptionsAdminList"),
             query = norm($("#adminSearch")?.value || "");
           if (!root) return;
-          const visibleCategories = categories.filter((label) => !query || norm(label).includes(query));
+          const orderedCategories = [...new Set([...orderedCategoryOptions(), "all", "정상가"])],
+            visibleCategories = orderedCategories.filter((label) => isCommonCategory(label) || !query || norm(label).includes(query));
           root.innerHTML = visibleCategories.length
             ? visibleCategories.map((label) => {
                 const count = lessons.filter((x) => norm(x.category) === norm(label)).length,
-                  index = categories.findIndex((x) => norm(x) === norm(label)),
+                  index = categoryOptionOrder.indexOf(norm(label)),
                   key = escapeAttr(norm(label)),
-                  upDisabled = query || index === 0 ? "disabled" : "",
-                  downDisabled = query || index === categories.length - 1 ? "disabled" : "";
-                return `<div class="member-admin-row"><div class="member-admin-copy"><strong>${escapeHtml(label)}</strong><small>선택 순서 ${index + 1} · ${count ? `연결된 레슨 기록 ${count}회 · 기록은 선택지 삭제 후에도 유지` : "기본 선택지 · 저장된 레슨 기록 없음"}</small></div><div class="member-admin-actions"><button type="button" class="member-admin-order" data-category-order-key="${key}" data-category-order-step="-1" aria-label="${escapeAttr(`${label} 위로 이동`)}" title="위로" ${upDisabled}>↑</button><button type="button" class="member-admin-order" data-category-order-key="${key}" data-category-order-step="1" aria-label="${escapeAttr(`${label} 아래로 이동`)}" title="아래로" ${downDisabled}>↓</button><button type="button" class="member-admin-edit" data-category-option-edit="${key}">전체 조건 수정</button><button type="button" class="member-admin-delete" data-category-option-key="${key}">삭제</button></div></div>`;
+                  common = isCommonCategory(label),
+                  info = common ? "공통 선택지" : count ? `연결된 레슨 기록 ${count}회 · 기록은 선택지 삭제 후에도 유지` : "기본 선택지 · 저장된 레슨 기록 없음",
+                  dragHandle = `<button type="button" class="member-admin-drag-handle" data-category-drag-key="${key}" aria-label="${escapeAttr(`${label} 순서 이동`)}" aria-roledescription="누른 채 드래그하여 순서 변경" aria-keyshortcuts="ArrowUp ArrowDown" title="누른 채 위아래로 드래그" ${query ? "disabled" : ""}><svg viewBox="0 0 18 20" aria-hidden="true"><circle cx="6" cy="5" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="6" cy="10" r="1.5"/><circle cx="12" cy="10" r="1.5"/><circle cx="6" cy="15" r="1.5"/><circle cx="12" cy="15" r="1.5"/></svg></button>`,
+                  actions = `${dragHandle}${common ? "" : `<button type="button" class="member-admin-edit" data-category-option-edit="${key}">전체 조건 수정</button><button type="button" class="member-admin-delete" data-category-option-key="${key}">삭제</button>`}`;
+                return `<div class="member-admin-row" data-category-order-row="${key}"><div class="member-admin-copy"><strong>${escapeHtml(label)}</strong><small>선택 순서 ${index + 1} · ${info}</small></div><div class="member-admin-actions">${actions}</div></div>`;
               }).join("")
             : `<div class="empty">${query ? "검색 결과가 없습니다." : "등록된 회원 구분 선택지가 없습니다. ＋에서 조건을 저장하면 새 구분이 추가됩니다."}</div>`;
         }
@@ -5726,6 +5888,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             }
             matching.forEach((x) => { x.category = value; x.updatedAt = now; });
             presets = presets.map((x) => norm(x.category) === edit.key ? { ...x, category: value, updatedAt: now } : x);
+            renameCategoryOptionOrder(edit.key, value);
             categories = categories.map((x) => norm(x) === edit.key ? value : x);
             if (!categories.some((x) => norm(x) === norm(value))) categories.push(value);
             saveCategories();
@@ -5745,6 +5908,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               showToast("이미 등록된 회원 구분입니다.");
               return;
             }
+            renameCategoryOptionOrder(edit.key, value);
             categories = [...new Set(categories.map((x) => norm(x) === edit.key ? value : x))];
             lessons = lessons.map((x) => norm(x.category) === edit.key ? { ...x, category: value, updatedAt: now } : x);
             presets = presets.map((x) => norm(x.category) === edit.key ? { ...x, category: value, updatedAt: now } : x);
@@ -7660,12 +7824,14 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
             .scrollIntoView({ behavior: "smooth", block: "center" });
         }
         function backupPayload() {
+          orderedCategoryOptions();
           return {
             app: "Slope Lesson Calendar",
             version: 3,
             exportedAt: new Date().toISOString(),
             season: { start: START, end: END },
             categories,
+            categoryOptionOrder: [...categoryOptionOrder],
             lessons,
             presets,
           };
@@ -7896,12 +8062,14 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           reader.readAsText(file);
         }
         function downloadSafetyBackup() {
+          orderedCategoryOptions();
           const payload = {
             app: "Slope Lesson Calendar",
             version: 3,
             exportedAt: new Date().toISOString(),
             season: { start: START, end: END },
             categories,
+            categoryOptionOrder: [...categoryOptionOrder],
             lessons,
             presets,
           };
@@ -8014,6 +8182,14 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
               : [...new Set([...categories, ...importedCategories])];
           }
           items.forEach((x) => { if (x.category) ensureCategoryOption(x.category); });
+          if (mode === "replace") {
+            const availableOrder = [...categories, "all", "정상가"].map(norm),
+              importedOrder = Array.isArray(parsed.categoryOptionOrder)
+                ? parsed.categoryOptionOrder.map((x) => norm(String(x || ""))).filter((key) => availableOrder.includes(key))
+                : [];
+            categoryOptionOrder = [...new Set([...importedOrder, ...availableOrder])];
+            saveCategoryOptionOrder();
+          }
           const protectedCopy =
             mode === "replace" && pendingImport.safetyBackupDownloaded;
           closeImportDialog();
@@ -8448,12 +8624,22 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           const button = e.target.closest("[data-member-key]");
           if (button) requestSettingsDelete("member", button.dataset.memberKey);
         });
-        $("#categoryOptionsAdminList").addEventListener("click", (e) => {
-          const orderButton = e.target.closest("[data-category-order-key]");
-          if (orderButton) {
-            moveCategoryOption(orderButton.dataset.categoryOrderKey, Number(orderButton.dataset.categoryOrderStep));
-            return;
-          }
+        const categoryOptionsRoot = $("#categoryOptionsAdminList");
+        categoryOptionsRoot.addEventListener("pointerdown", startCategoryOptionDrag);
+        categoryOptionsRoot.addEventListener("pointermove", updateCategoryOptionDrag);
+        categoryOptionsRoot.addEventListener("pointerup", (e) => {
+          updateCategoryOptionDrag(e);
+          finishCategoryOptionDrag(e);
+        });
+        categoryOptionsRoot.addEventListener("pointercancel", cancelCategoryOptionDrag);
+        categoryOptionsRoot.addEventListener("lostpointercapture", cancelCategoryOptionDrag);
+        categoryOptionsRoot.addEventListener("keydown", (e) => {
+          const handle = e.target.closest("[data-category-drag-key]");
+          if (!handle || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+          e.preventDefault();
+          moveCategoryOption(handle.dataset.categoryDragKey, e.key === "ArrowUp" ? -1 : 1);
+        });
+        categoryOptionsRoot.addEventListener("click", (e) => {
           const editButton = e.target.closest("[data-category-option-edit]");
           if (editButton) return openCategoryPresetEdit(editButton.dataset.categoryOptionEdit);
           const button = e.target.closest("[data-category-option-key]");
