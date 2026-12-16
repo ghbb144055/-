@@ -5537,12 +5537,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                 input.dispatchEvent(new Event("input", { bubbles: true }));
                 input.dispatchEvent(new Event("change", { bubbles: true }));
                 closeListInputMenu();
-                if (window.matchMedia("(pointer: coarse), (max-width: 768px)").matches) {
-                  input.blur();
-                  button.focus({ preventScroll: true });
-                } else {
-                  input.focus({ preventScroll: true });
-                }
+                input.blur();
+                button.focus({ preventScroll: true });
               });
               listInputMenu.appendChild(option);
             });
