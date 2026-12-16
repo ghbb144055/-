@@ -1233,6 +1233,7 @@
         flex: 0 0 auto;
       }
       .member-admin-controls { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; margin-left: auto; }
+      #categoryOptionsAdminList .member-admin-controls { gap: 14px; }
       .member-admin-edit {
         border: 1px solid #cbd8fa;
         background: #f3f6ff;
@@ -1272,11 +1273,11 @@
       .member-admin-row.category-order-drop-after { border-bottom: 3px solid var(--blue); }
       .category-order-placeholder { min-height: 44px; border: 2px dashed var(--blue); border-radius: 13px; background: var(--blue-soft); opacity: .78; }
       .category-order-placeholder::after { display: grid; height: 100%; min-height: 44px; place-items: center; content: "여기에 놓기"; color: var(--blue); font-size: 11px; font-weight: 850; }
-      #categoryOptionsAdminList > .member-admin-row[data-category-order-row] { transition: transform 140ms ease; }
+      #categoryOptionsAdminList > .member-admin-row[data-category-order-row] { transition: none; }
       @media (max-width: 480px) {
         #categoryOptionsAdminList .member-admin-row { align-items: center; flex-wrap: nowrap; gap: 8px; }
         #categoryOptionsAdminList .member-admin-copy { flex: 1 1 auto; }
-        #categoryOptionsAdminList .member-admin-controls { gap: 6px; }
+        #categoryOptionsAdminList .member-admin-controls { gap: 10px; }
         #categoryOptionsAdminList .member-admin-actions { gap: 4px; }
         #categoryOptionsAdminList .member-admin-edit,
         #categoryOptionsAdminList .member-admin-delete { max-width: 76px; padding: 7px 6px; font-size: 10px; white-space: normal; }
@@ -4238,7 +4239,9 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             placeholder = state.placeholder;
           if ((before && placeholder.nextElementSibling === before) || (!before && root.lastElementChild === placeholder)) return;
           const rows = [...root.querySelectorAll("[data-category-order-row]")].filter((row) => row !== state.row),
-            oldTops = new Map(rows.map((row) => [row, row.getBoundingClientRect().top]));
+            runningAnimations = rows.flatMap((row) => typeof row.getAnimations === "function" ? row.getAnimations() : []);
+          runningAnimations.forEach((animation) => animation.cancel());
+          const oldTops = new Map(rows.map((row) => [row, row.getBoundingClientRect().top]));
           if (before) root.insertBefore(placeholder, before);
           else root.appendChild(placeholder);
           rows.forEach((row) => {
@@ -4268,7 +4271,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             before = rows.find((row) => clientY < row.getBoundingClientRect().top + row.getBoundingClientRect().height / 2) || null;
           moveCategoryPlaceholder(state, before);
         }
-        function categoryAutoScrollTick(state) {
+        function categoryAutoScrollTick(state, timestamp) {
           if (categoryDragState !== state) return;
           const modal = state.root.closest(".modal"),
             bounds = modal?.getBoundingClientRect() || { top: 0, bottom: window.innerHeight },
@@ -4276,24 +4279,36 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             y = state.lastClientY,
             distanceTop = Math.max(0, y - Math.max(0, bounds.top)),
             distanceBottom = Math.max(0, Math.min(window.innerHeight, bounds.bottom) - y);
-          let velocity = 0;
-          if (y >= 0 && y <= window.innerHeight && distanceTop < edge) velocity = -Math.ceil((1 - distanceTop / edge) * 16);
-          else if (y >= 0 && y <= window.innerHeight && distanceBottom < edge) velocity = Math.ceil((1 - distanceBottom / edge) * 16);
-          if (!velocity || !modal || modal.scrollHeight <= modal.clientHeight + 1) {
+          let direction = 0, pressure = 0;
+          if (y >= 0 && y <= window.innerHeight && distanceTop < edge) {
+            direction = -1;
+            pressure = 1 - distanceTop / edge;
+          } else if (y >= 0 && y <= window.innerHeight && distanceBottom < edge) {
+            direction = 1;
+            pressure = 1 - distanceBottom / edge;
+          }
+          if (!direction || !modal || modal.scrollHeight <= modal.clientHeight + 1) {
             state.autoScrollFrame = 0;
+            state.autoScrollLastTime = 0;
             return;
           }
+          const elapsed = state.autoScrollLastTime
+            ? Math.min(Math.max((timestamp - state.autoScrollLastTime) / 1000, 0), .05)
+            : 1 / 60,
+            speed = 36 + 280 * pressure * pressure;
+          state.autoScrollLastTime = timestamp;
           const before = modal.scrollTop;
-          modal.scrollTop += velocity;
+          modal.scrollTop += direction * speed * elapsed;
           if (modal.scrollTop === before) {
             state.autoScrollFrame = 0;
+            state.autoScrollLastTime = 0;
             return;
           }
           positionCategoryDrag(state, state.lastClientY);
-          state.autoScrollFrame = requestAnimationFrame(() => categoryAutoScrollTick(state));
+          state.autoScrollFrame = requestAnimationFrame((nextTimestamp) => categoryAutoScrollTick(state, nextTimestamp));
         }
         function requestCategoryAutoScroll(state) {
-          if (!state.autoScrollFrame) state.autoScrollFrame = requestAnimationFrame(() => categoryAutoScrollTick(state));
+          if (!state.autoScrollFrame) state.autoScrollFrame = requestAnimationFrame((timestamp) => categoryAutoScrollTick(state, timestamp));
         }
         function startCategoryOptionDrag(event) {
           const handle = event.target.closest("[data-category-drag-key]");
