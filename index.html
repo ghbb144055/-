@@ -1259,6 +1259,7 @@
         user-select: none;
         transition: transform .12s ease, background .12s ease, box-shadow .12s ease;
       }
+      .modal:has(.category-order-dragging) { scroll-behavior: auto !important; overflow-anchor: none; }
       .member-admin-drag-handle svg { width: 16px; height: 20px; fill: currentColor; }
       .member-admin-drag-handle:not(:disabled):hover,
       .member-admin-drag-handle.dragging { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
@@ -2700,6 +2701,12 @@
 html[data-theme="dark"] { color-scheme: dark; --ink: #e8edf7; --muted: #99a5bc; --line: #2b3549; --paper: #171e2c; --bg: #0e131d; --blue: #5b86ec; --blue-soft: #1c2947; --shadow: 0 14px 38px rgba(0, 0, 0, 0.35); }
 html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
 html[data-theme="dark"] .brandmark { background: linear-gradient(145deg, #4679eb, #274da9); color: #fff; }
+.topbar .brandtext { white-space: nowrap; }
+.app-version { margin-left: 4px; font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+.update-notes { margin-top: 16px; max-height: 50vh; overflow-y: auto; }
+.update-notes h3 { margin: 0 0 8px; font-size: 13px; color: var(--blue); }
+.update-notes ul { margin: 0 0 14px; padding-left: 18px; font-size: 14px; line-height: 1.6; color: var(--ink); }
+.update-notes li { margin-bottom: 6px; }
 html[data-theme="dark"] .brandtext small { color: var(--muted); }
 html[data-theme="dark"] .icon-btn, html[data-theme="dark"] .quiet-btn { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); color: var(--ink); }
 html[data-theme="dark"] .eyebrow { color: var(--blue); }
@@ -2912,7 +2919,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         <div class="brand">
           <div class="brandmark">S</div>
           <div class="brandtext">
-            Slope Lesson<small>LESSON CALENDAR</small>
+            Slope Lesson <span class="app-version" id="appVersion"></span><small>LESSON CALENDAR</small>
           </div>
         </div>
         <div class="top-actions">
@@ -3969,6 +3976,19 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         </div>
       </div>
     </div>
+    <div class="modal-backdrop" id="updateBackdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+        <div class="modal-head">
+          <div>
+            <h2 id="updateTitle">업데이트 안내</h2>
+            <div class="modal-sub">저장해 둔 일정은 그대로 유지됩니다.</div>
+          </div>
+          <button class="close-btn" type="button" id="closeUpdate" aria-label="닫기">×</button>
+        </div>
+        <div class="update-notes" id="updateNotes"></div>
+        <button type="button" class="primary-btn" id="confirmUpdate" style="width: 100%; min-height: 46px; margin-top: 18px">확인</button>
+      </div>
+    </div>
     <div class="toast" id="toast"></div>
     <script>
       (() => {
@@ -3981,6 +4001,39 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           CATEGORY_STORE = "slopeLessonCalendar_categories_v1",
           CATEGORY_ORDER_STORE = "slopeLessonCalendar_categoryOptionOrder_v1",
           DEFAULT_CATEGORIES = [];
+
+        /* ===== 업데이트 안내 =====
+           새 업데이트를 배포할 때 아래 목록 "맨 위"에 항목을 하나 추가하세요.
+           version 값이 바뀌면 업데이트 후 첫 실행에 팝업이 한 번 뜨고, 화면 상단 버전 표시도 함께 바뀝니다. */
+        const APP_UPDATES = [
+          {
+            version: "2026.12.16",
+            items: [
+              "회원 구분 선택지를 핸들로 길게 눌러 드래그해 순서를 바꿀 수 있어요. 스크롤도 부드럽게 움직여요.",
+              "시간당 가격은 기준 레슨 총액을 기준 시간으로 나눠 환산해요. (예: 3시간 300,000원 → 시간당 100,000원)",
+              "외주 레슨의 내 수수료가 레슨 견적 참고 박스에 함께 표시돼요.",
+              "화면 상단에 앱 버전이 표시돼요.",
+            ],
+          },
+          {
+            version: "2026.12.15",
+            items: [
+              "수업담당을 입력하면 담당자 지급액과 내 수수료(0·15·20·25%·직접)를 확인할 수 있어요.",
+              "누적 요금 TOTAL에는 외주 레슨의 내 수수료만 포함되고, '담당자별 지급 내역'이 추가됐어요.",
+            ],
+          },
+        ];
+        const VERSION_STORE = "slopeLessonCalendar_seenVersion";
+        /* 저장을 시작하기 전에 기존 사용자인지 확인 (처음 설치한 경우는 팝업 생략) */
+        const HAD_DATA = (() => {
+          try {
+            return Object.keys(localStorage).some(
+              (k) => k.startsWith("slopeLessonCalendar_") && k !== "slopeLessonCalendar_theme",
+            );
+          } catch {
+            return false;
+          }
+        })();
         let START = DEFAULT_START,
           END = DEFAULT_END;
         try {
@@ -4232,12 +4285,16 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         function resetCategoryDragRow(state) {
           state.row.classList.remove("category-order-dragging");
           state.handle.classList.remove("dragging");
-          ["position", "left", "top", "width", "margin", "z-index", "pointer-events", "transform", "transform-origin"].forEach((property) => state.row.style.removeProperty(property));
+          ["position", "left", "top", "will-change", "width", "margin", "z-index", "pointer-events", "transform", "transform-origin"].forEach((property) => state.row.style.removeProperty(property));
         }
         function moveCategoryPlaceholder(state, before) {
           const root = state.root,
             placeholder = state.placeholder;
           if ((before && placeholder.nextElementSibling === before) || (!before && root.lastElementChild === placeholder)) return;
+          if (state.scrolling) {
+            if (before) root.insertBefore(placeholder, before); else root.appendChild(placeholder);
+            return;
+          }
           const rows = [...root.querySelectorAll("[data-category-order-row]")].filter((row) => row !== state.row),
             oldTops = new Map(rows.map((row) => [row, row.getBoundingClientRect().top]));
           rows.flatMap((row) => typeof row.getAnimations === "function" ? row.getAnimations() : [])
@@ -4262,51 +4319,59 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           if (!state || (event && state.pointerId !== event.pointerId)) return;
           clearCategoryOptionHold(state);
         }
-        function positionCategoryDrag(state, clientY) {
+        function categoryCanAutoScrollAt(state, clientY) {
+          const modal = state.root.closest(".modal");
+          if (!modal || modal.scrollHeight <= modal.clientHeight + 1) return false;
+          const bounds = modal.getBoundingClientRect(),
+            edge = Math.min(64, Math.max(34, (bounds.bottom - bounds.top) * .12)),
+            distanceTop = Math.max(0, clientY - Math.max(0, bounds.top)),
+            distanceBottom = Math.max(0, Math.min(window.innerHeight, bounds.bottom) - clientY),
+            maxScroll = modal.scrollHeight - modal.clientHeight;
+          if (clientY < 0 || clientY > window.innerHeight) return false;
+          return (distanceTop < edge && modal.scrollTop > 0) || (distanceBottom < edge && modal.scrollTop < maxScroll - 1);
+        }
+        function positionCategoryDrag(state, clientY, movePlaceholder = true) {
           const rowRect = state.row.getBoundingClientRect(),
             top = Math.max(8, Math.min(clientY - state.grabOffsetY, window.innerHeight - rowRect.height - 8));
           state.row.style.left = `${state.fixedLeft}px`;
           state.row.style.top = `${top}px`;
+          state.row.style.willChange = "top";
+          if (!movePlaceholder) return;
           const rows = [...state.root.querySelectorAll("[data-category-order-row]")].filter((row) => row !== state.row),
             before = rows.find((row) => clientY < row.getBoundingClientRect().top + row.getBoundingClientRect().height / 2) || null;
           moveCategoryPlaceholder(state, before);
         }
         function categoryAutoScrollTick(state, timestamp) {
           if (categoryDragState !== state) return;
-          const modal = state.root.closest(".modal"),
-            bounds = modal?.getBoundingClientRect() || { top: 0, bottom: window.innerHeight },
-            edge = Math.min(64, Math.max(34, (bounds.bottom - bounds.top) * .12)),
+          const modal = state.root.closest(".modal");
+          if (!modal || modal.scrollHeight <= modal.clientHeight + 1) { state.autoScrollFrame = 0; return; }
+          const bounds = modal.getBoundingClientRect(),
+            edge = Math.min(96, Math.max(48, bounds.height * 0.16)),
             y = state.lastClientY,
-            distanceTop = Math.max(0, y - Math.max(0, bounds.top)),
-            distanceBottom = Math.max(0, Math.min(window.innerHeight, bounds.bottom) - y);
+            distanceTop = y - Math.max(0, bounds.top),
+            distanceBottom = Math.min(window.innerHeight, bounds.bottom) - y;
           let direction = 0, pressure = 0;
-          if (y >= 0 && y <= window.innerHeight && distanceTop < edge) {
-            direction = -1;
-            pressure = 1 - distanceTop / edge;
-          } else if (y >= 0 && y <= window.innerHeight && distanceBottom < edge) {
-            direction = 1;
-            pressure = 1 - distanceBottom / edge;
-          }
-          if (!direction || !modal || modal.scrollHeight <= modal.clientHeight + 1) {
-            state.autoScrollFrame = 0;
-            state.autoScrollLastTime = 0;
-            return;
-          }
-          const elapsed = state.autoScrollLastTime
-            ? Math.min(Math.max((timestamp - state.autoScrollLastTime) / 1000, 0), .05)
-            : 1 / 60,
-            speed = 36 + 280 * pressure * pressure;
+          if (distanceTop < edge) { direction = -1; pressure = Math.min(1, 1 - distanceTop / edge); }
+          else if (distanceBottom < edge) { direction = 1; pressure = Math.min(1, 1 - distanceBottom / edge); }
+          const last = state.autoScrollLastTime || timestamp;
           state.autoScrollLastTime = timestamp;
-          const before = modal.scrollTop;
-          modal.scrollTop += direction * speed * elapsed;
-          if (modal.scrollTop === before) {
-            state.autoScrollFrame = 0;
-            state.autoScrollLastTime = 0;
-            return;
+          if (!direction) { state.autoScrollFrame = requestAnimationFrame((t) => categoryAutoScrollTick(state, t)); return; }
+          const elapsed = Math.min(Math.max((timestamp - last) / 1000, 0), 0.05),
+            speed = 60 + 620 * pressure * pressure;
+          // 소수점 이동량을 모아서 적용 (모바일은 scrollTop이 정수로 반올림되어 느린 속도에서 멈춤)
+          state.scrollRemainder = (state.scrollRemainder || 0) + direction * speed * elapsed;
+          const step = Math.trunc(state.scrollRemainder);
+          if (step) {
+            state.scrollRemainder -= step;
+            const before = modal.scrollTop;
+            modal.scrollTop = before + step;
+            if (modal.scrollTop !== before) {
+              state.scrolling = true;
+              positionCategoryDrag(state, y, true);
+              state.scrolling = false;
+            }
           }
-          // 자동 스크롤 중에는 목록만 스크롤한다. placeholder와 이웃 행은
-          // 포인터 이동 이벤트에서만 재배치해 스크롤 프레임과 FLIP 애니메이션을 분리한다.
-          state.autoScrollFrame = requestAnimationFrame((nextTimestamp) => categoryAutoScrollTick(state, nextTimestamp));
+          state.autoScrollFrame = requestAnimationFrame((t) => categoryAutoScrollTick(state, t));
         }
         function requestCategoryAutoScroll(state) {
           if (!state.autoScrollFrame) state.autoScrollFrame = requestAnimationFrame((timestamp) => categoryAutoScrollTick(state, timestamp));
@@ -4364,7 +4429,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           positionCategoryDrag(state, event.clientY);
           requestCategoryAutoScroll(state);
         }
-        function updateCategoryOptionDrag(event) {
+        function updateCategoryOptionDrag(event, forcePlaceholder = false) {
           const hold = categoryHoldState;
           if (hold && hold.pointerId === event.pointerId) {
             if (!hold.armed) {
@@ -4378,7 +4443,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           if (!state || state.pointerId !== event.pointerId) return;
           event.preventDefault();
           state.lastClientY = event.clientY;
-          positionCategoryDrag(state, event.clientY);
+          positionCategoryDrag(state, event.clientY, true);
           requestCategoryAutoScroll(state);
         }
         function finishCategoryOptionDrag(event) {
@@ -8740,7 +8805,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         categoryOptionsRoot.addEventListener("pointermove", updateCategoryOptionDrag);
         categoryOptionsRoot.addEventListener("pointerup", (e) => {
           if (categoryDragState && categoryDragState.pointerId === e.pointerId) {
-            updateCategoryOptionDrag(e);
+            updateCategoryOptionDrag(e, true);
             finishCategoryOptionDrag(e);
           } else cancelCategoryOptionHold(e);
         });
@@ -8851,6 +8916,42 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         renderAll();
         switchScreen("calendarScreen");
         scheduleCompletionRefresh();
+        $("#appVersion").textContent = "v" + APP_UPDATES[0].version;
+        showUpdateNotice();
+
+        function markUpdateSeen() {
+          try { localStorage.setItem(VERSION_STORE, APP_UPDATES[0].version); } catch {}
+        }
+        function showUpdateNotice() {
+          let seen = null;
+          try { seen = localStorage.getItem(VERSION_STORE); } catch { return; }
+          if (seen === APP_UPDATES[0].version) return;
+          if (!seen && !HAD_DATA) return markUpdateSeen();
+          const at = APP_UPDATES.findIndex((u) => u.version === seen);
+          const unseen = APP_UPDATES.slice(0, at > 0 ? at : 1);
+          const box = $("#updateNotes");
+          box.textContent = "";
+          unseen.forEach((u) => {
+            const title = document.createElement("h3"),
+              list = document.createElement("ul");
+            title.textContent = u.version + " 업데이트";
+            u.items.forEach((text) => {
+              const li = document.createElement("li");
+              li.textContent = text;
+              list.appendChild(li);
+            });
+            box.append(title, list);
+          });
+          const backdrop = $("#updateBackdrop");
+          const close = () => {
+            backdrop.classList.remove("open");
+            markUpdateSeen();
+          };
+          $("#closeUpdate").onclick = close;
+          $("#confirmUpdate").onclick = close;
+          backdrop.onclick = (e) => { if (e.target === backdrop) close(); };
+          backdrop.classList.add("open");
+        }
       })();
     </script>
     <script>
