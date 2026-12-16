@@ -5539,6 +5539,11 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                 closeListInputMenu();
                 input.blur();
                 button.focus({ preventScroll: true });
+                navigator.virtualKeyboard?.hide?.();
+                requestAnimationFrame(() => {
+                  if (document.activeElement === input) input.blur();
+                  navigator.virtualKeyboard?.hide?.();
+                });
               });
               listInputMenu.appendChild(option);
             });
