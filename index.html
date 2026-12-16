@@ -1241,6 +1241,27 @@
         font-size: 11px;
         font-weight: 800;
       }
+      .member-admin-order {
+        display: grid;
+        width: 34px;
+        height: 36px;
+        flex: 0 0 34px;
+        place-items: center;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--paper);
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 900;
+      }
+      .member-admin-order:not(:disabled):hover { border-color: var(--blue); color: var(--blue); }
+      .member-admin-order:disabled { opacity: .38; cursor: not-allowed; }
+      @media (max-width: 480px) {
+        #categoryOptionsAdminList .member-admin-row { align-items: flex-start; flex-wrap: wrap; }
+        #categoryOptionsAdminList .member-admin-copy { flex: 1 1 100%; }
+        #categoryOptionsAdminList .member-admin-actions { width: 100%; justify-content: flex-end; }
+      }
       .member-admin-delete {
         flex: 0 0 auto;
         border: 1px solid #f0c4c8;
@@ -2735,6 +2756,7 @@ html[data-theme="dark"] .segmented button.active { background: rgba(28, 32, 41, 
 html[data-theme="dark"] .member-admin-row { border: 1px solid var(--line); background: rgba(28, 32, 41, 1); }
 html[data-theme="dark"] .member-admin-copy small { color: var(--muted); }
 html[data-theme="dark"] .member-admin-edit { border: 1px solid rgba(39, 48, 73, 1); background: rgba(27, 33, 51, 1); color: rgba(152, 175, 221, 1); }
+html[data-theme="dark"] .member-admin-order { border-color: var(--line); background: rgba(27, 33, 51, 1); color: var(--muted); }
 html[data-theme="dark"] .member-admin-delete { border: 1px solid rgba(81, 44, 47, 1); background: rgba(49, 26, 26, 1); color: rgba(220, 148, 156, 1); }
 html[data-theme="dark"] .member-card { background: rgba(28, 32, 41, 1); border: 1px solid var(--line); }
 html[data-theme="dark"] .member-card:hover { border-color: rgba(46, 57, 85, 1); }
@@ -3679,9 +3701,9 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         </div>
         <div class="summary-search-status" id="adminSearchStatus" aria-live="polite"></div>
         <section style="margin-top: 16px">
-          <div class="form-title"><h2>회원 구분 선택지</h2><span>기본 구분도 여기서 삭제 가능</span></div>
+          <div class="form-title"><h2>회원 구분 선택지</h2><span>↑↓ 버튼으로 입력 순서 조정</span></div>
           <div class="member-list" id="categoryOptionsAdminList"></div>
-          <div class="hint">회원 구분은 ‘＋ 조건’에서 견적 기준을 저장하면 추가됩니다. 선택지를 삭제하면 해당 구분의 견적 기준도 제거되지만, 기존 레슨 기록은 유지됩니다. 일정까지 지우려면 아래 ‘회원 구분별 저장 내역’에서 전체 삭제를 선택하세요.</div>
+          <div class="hint">항목 오른쪽의 ↑·↓ 버튼으로 입력 시 선택 목록 순서를 바꿉니다. 검색 중에는 순서 조정이 잠시 비활성화됩니다. all·정상가는 기본 선택지라 항상 목록 맨 아래에 표시됩니다. 회원 구분은 ‘＋ 조건’에서 견적 기준을 저장하면 추가됩니다. 선택지를 삭제하면 해당 구분의 견적 기준도 제거되지만, 기존 레슨 기록은 유지됩니다. 일정까지 지우려면 아래 ‘회원 구분별 저장 내역’에서 전체 삭제를 선택하세요.</div>
         </section>
         <section style="margin-top: 16px">
           <div class="form-title"><h2>회원명별 정보</h2><span>같은 이름의 모든 전화번호 기록</span></div>
@@ -4115,6 +4137,13 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           localStorage.setItem(CATEGORY_STORE, JSON.stringify(categories));
           renderCategorySelect(preferred);
           if ($("#categoryOptionsAdminList")) renderCategoryOptionsAdmin();
+        }
+        function moveCategoryOption(categoryKey, step) {
+          const from = categories.findIndex((x) => norm(x) === categoryKey),
+            to = from + step;
+          if (from < 0 || to < 0 || to >= categories.length) return;
+          [categories[from], categories[to]] = [categories[to], categories[from]];
+          saveCategories();
         }
         function renderCategorySelect(preferred = "") {
           const input = $("#category");
@@ -5429,8 +5458,12 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           const visibleCategories = categories.filter((label) => !query || norm(label).includes(query));
           root.innerHTML = visibleCategories.length
             ? visibleCategories.map((label) => {
-                const count = lessons.filter((x) => norm(x.category) === norm(label)).length;
-                return `<div class="member-admin-row"><div class="member-admin-copy"><strong>${escapeHtml(label)}</strong><small>${count ? `연결된 레슨 기록 ${count}회 · 기록은 선택지 삭제 후에도 유지` : "기본 선택지 · 저장된 레슨 기록 없음"}</small></div><div class="member-admin-actions"><button type="button" class="member-admin-edit" data-category-option-edit="${escapeAttr(norm(label))}">전체 조건 수정</button><button type="button" class="member-admin-delete" data-category-option-key="${escapeAttr(norm(label))}">삭제</button></div></div>`;
+                const count = lessons.filter((x) => norm(x.category) === norm(label)).length,
+                  index = categories.findIndex((x) => norm(x) === norm(label)),
+                  key = escapeAttr(norm(label)),
+                  upDisabled = query || index === 0 ? "disabled" : "",
+                  downDisabled = query || index === categories.length - 1 ? "disabled" : "";
+                return `<div class="member-admin-row"><div class="member-admin-copy"><strong>${escapeHtml(label)}</strong><small>선택 순서 ${index + 1} · ${count ? `연결된 레슨 기록 ${count}회 · 기록은 선택지 삭제 후에도 유지` : "기본 선택지 · 저장된 레슨 기록 없음"}</small></div><div class="member-admin-actions"><button type="button" class="member-admin-order" data-category-order-key="${key}" data-category-order-step="-1" aria-label="${escapeAttr(`${label} 위로 이동`)}" title="위로" ${upDisabled}>↑</button><button type="button" class="member-admin-order" data-category-order-key="${key}" data-category-order-step="1" aria-label="${escapeAttr(`${label} 아래로 이동`)}" title="아래로" ${downDisabled}>↓</button><button type="button" class="member-admin-edit" data-category-option-edit="${key}">전체 조건 수정</button><button type="button" class="member-admin-delete" data-category-option-key="${key}">삭제</button></div></div>`;
               }).join("")
             : `<div class="empty">${query ? "검색 결과가 없습니다." : "등록된 회원 구분 선택지가 없습니다. ＋에서 조건을 저장하면 새 구분이 추가됩니다."}</div>`;
         }
@@ -8416,6 +8449,11 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           if (button) requestSettingsDelete("member", button.dataset.memberKey);
         });
         $("#categoryOptionsAdminList").addEventListener("click", (e) => {
+          const orderButton = e.target.closest("[data-category-order-key]");
+          if (orderButton) {
+            moveCategoryOption(orderButton.dataset.categoryOrderKey, Number(orderButton.dataset.categoryOrderStep));
+            return;
+          }
           const editButton = e.target.closest("[data-category-option-edit]");
           if (editButton) return openCategoryPresetEdit(editButton.dataset.categoryOptionEdit);
           const button = e.target.closest("[data-category-option-key]");
