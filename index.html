@@ -2989,6 +2989,76 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
 .top-actions .icon-btn { white-space: nowrap; }
 #themeBtn { padding: 0 10px; }
 @media (max-width: 420px) { .topbar .brandtext small { letter-spacing: 0.04em; } .top-actions, .top-action-group { gap: 5px; } .top-actions .icon-btn { padding: 0 9px; } }
+      /* 모바일 가독성 보정: 작은 보조 글씨를 키우고 핵심 글자·입력 글자의 대비를 높입니다. */
+      @media (max-width: 700px) {
+        body { font-size: 15px; }
+        .topbar { flex-wrap: wrap; row-gap: 8px; }
+        .brand { flex: 1 1 160px; min-width: 0; }
+        .brandtext { min-width: 0; font-size: 15px; }
+        .brandtext small { font-size: 11px; }
+        .top-actions, .top-action-group { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+        .hero .eyebrow { font-size: 12px; }
+        .hero p, .section-head p, .hint, .empty { font-size: 14px; line-height: 1.55; }
+        .section-head h1, .section-head-action h1, .input-heading-row h1 { font-size: 25px; }
+        .summary-label { font-size: 11px; color: var(--muted); }
+        .summary-label.total-label { font-size: 13px; }
+        .summary-value { font-size: 17px; }
+        .summary-value.summary-metric-value { font-size: 14px; }
+        .icon-btn, .quiet-btn { min-height: 40px; font-size: 13px; }
+        .small-btn { min-height: 37px; height: auto; font-size: 12px; }
+        .monthbar strong { font-size: 17px; }
+        .weekday { font-size: 11px; }
+        .daynum { font-size: 11px; }
+        .holiday-label, .more-events { font-size: 9px; }
+        .event-chip { font-size: 8.2px; line-height: 1.2; padding: 2px 3px; }
+        .calendar-foot, .search-nav { font-size: 11px; }
+        .selected-day { padding: 14px; }
+        .event-info strong { font-size: 15px; }
+        .event-info small { font-size: 13px; }
+        .event-time { font-size: 13px; }
+        .form-title h2 { font-size: 16px; }
+        .form-title span, .field label { font-size: 12px; }
+        .field input, .field select, .field textarea { font-size: 16px; }
+        .session-entry input, .session-entry select { font-size: 14px; }
+        .date-chip { font-size: 11px; }
+        .member-name { font-size: 16px; }
+        .member-sub, .member-metrics { font-size: 12px; }
+        .member-total { font-size: 16px; }
+        .member-total-label { font-size: 11px; color: var(--muted); }
+        .member-admin-edit, .member-admin-delete { font-size: 12px; }
+        .status-pill { font-size: 10px; }
+        .schedule-date-choice span { font-size: 10px; }
+        .schedule-date-choice strong { font-size: 12px; }
+        .schedule-week-day-head span { font-size: 9px; }
+        .schedule-week-day-head strong { font-size: 14px; }
+        .schedule-week-day-head small { font-size: 9px; }
+        .schedule-week-event-time { font-size: 9px; }
+        .schedule-week-event strong { font-size: 9px; line-height: 1.3; }
+        .schedule-week-event small { font-size: 8px; line-height: 1.4; }
+        .schedule-list-day { min-height: 135px; }
+        .schedule-list-day-head { font-size: 9px; }
+        .schedule-list-day-head strong { font-size: 10px; }
+        .schedule-list-event time { font-size: 8px; }
+        .schedule-list-event strong { font-size: 9px; line-height: 1.4; }
+        .schedule-list-event small { font-size: 8px; line-height: 1.4; }
+        .schedule-filter-status { font-size: 13px; }
+        .schedule-filter-day-head { font-size: 11px; }
+        .schedule-filter-day-head small { font-size: 9px; }
+        .schedule-filter-event time { font-size: 8px; }
+        .schedule-filter-event strong { font-size: 9px; }
+        .schedule-filter-event small { font-size: 8px; line-height: 1.4; }
+        .quote-card h2 { font-size: 18px; }
+        .quote-grid label, .quote-note { font-size: 13px; }
+        .quote-metric small, .quote-line small { font-size: 12px; }
+        .quote-metric strong { font-size: 18px; }
+        .guide-index button, .guide-steps { font-size: 13px; }
+        .guide-section h3 { font-size: 14px; }
+        .guide-list > div { font-size: 12px; line-height: 1.65; }
+        .guide-tip { font-size: 12px; }
+        .nav-btn { font-size: 10px; }
+        .nav-btn .nav-icon { font-size: 18px; }
+        input::placeholder, textarea::placeholder { color: var(--muted); opacity: .95; }
+      }
     </style>
     <script>
       (() => {
@@ -4124,6 +4194,12 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
            새 업데이트를 배포할 때 아래 목록 "맨 위"에 항목을 하나 추가하세요.
            version 값이 바뀌면 업데이트 후 첫 실행에 팝업이 한 번 뜨고, 화면 상단 버전 표시도 함께 바뀝니다. */
         const APP_UPDATES = [
+          {
+            version: "2026.12.21.06",
+            items: [
+              "모바일에서 작은 글씨를 키우고 입력창·일정·보조 정보의 가독성과 대비를 개선했어요.",
+            ],
+          },
           {
             version: "2026.12.21.05",
             items: [
