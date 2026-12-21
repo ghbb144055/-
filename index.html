@@ -606,17 +606,25 @@
         color: var(--muted);
         font-size: 12px;
       }
+      .schedule-date-nav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 38px; }
+      .schedule-date-nav p { min-width: 135px; text-align: center; white-space: nowrap; }
+      .schedule-date-arrow { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; }
+      .schedule-date-arrow svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      #calendarGrid, #scheduleList { touch-action: pan-y; will-change: transform; }
+      #calendarGrid.swipe-dragging, #scheduleList.swipe-dragging { transition: none !important; cursor: grabbing; user-select: none; }
+      #calendarGrid.swipe-transitioning, #scheduleList.swipe-transitioning { pointer-events: none; }
       .section-head-action.schedule-section-head {
         align-items: center;
       }
-      .schedule-view-toggle {
+      .schedule-head-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+      .schedule-filter-toggle {
         display: grid;
         place-items: center;
         flex: 0 0 40px;
         width: 40px;
         padding: 0;
       }
-      .schedule-view-toggle svg {
+      .schedule-filter-toggle svg {
         width: 19px;
         height: 19px;
         fill: none;
@@ -707,20 +715,18 @@
       }
       .schedule-week-event strong {
         display: block;
-        overflow: hidden;
+        overflow-wrap: anywhere;
         font-size: 10px;
         line-height: 1.4;
-        text-overflow: ellipsis;
       }
       .schedule-week-event small {
-        display: -webkit-box;
-        overflow: hidden;
+        display: grid;
+        gap: 1px;
         margin-top: 3px;
         color: var(--muted);
         font-size: 9px;
         line-height: 1.35;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
+        overflow-wrap: anywhere;
       }
       .schedule-week-empty {
         padding: 9px 0;
@@ -761,9 +767,89 @@
           -webkit-box-orient: vertical;
           -webkit-line-clamp: 2;
         }
-        .schedule-week-event small,
+        .schedule-week-event small { display: grid; gap: 1px; font-size: 6px; }
         .schedule-week-event .status-pill { display: none; }
         .schedule-week-empty { padding: 5px 0; font-size: 7px; }
+      }
+      .schedule-list-calendar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; touch-action: pan-y; }
+      .schedule-week-row { min-width: 0; overflow: hidden; touch-action: pan-y; }
+      .schedule-week-track { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; width: 100%; transform: translate3d(0,0,0); will-change: transform; }
+      .schedule-week-track.conveyor-track { grid-template-columns: repeat(14, minmax(0, 1fr)); width: 200%; }
+      .schedule-list-calendar.schedule-conveyor-active { user-select: none; }
+      .schedule-date-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; touch-action: pan-y; }
+      .schedule-date-choice { display: grid; justify-items: center; gap: 3px; min-width: 0; min-height: 54px; padding: 6px 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--muted); }
+      .schedule-date-choice span { font-size: 9px; font-weight: 800; }
+      .schedule-date-choice strong { color: var(--ink); font-size: 11px; }
+      .schedule-date-choice.active { border-color: var(--blue); background: #edf3ff; color: var(--blue); box-shadow: inset 0 0 0 1px #3868dc20; }
+      .schedule-date-choice.active strong { color: var(--blue); }
+      .schedule-selected-day-list { display: grid; gap: 0; touch-action: pan-y; }
+      .schedule-list-day { min-width: 0; min-height: 150px; overflow: visible; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
+      .schedule-list-day.today { border-color: #7699ed; box-shadow: inset 0 0 0 1px #7699ed55; }
+      .schedule-list-day-head { display: flex; justify-content: space-between; align-items: center; gap: 3px; padding: 7px 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; font-weight: 800; }
+      .schedule-list-day-head strong { color: var(--ink); font-size: 11px; }
+      .schedule-list-day-events { display: grid; align-content: start; gap: 4px; padding: 5px; }
+      .schedule-list-event { display: block; width: 100%; min-width: 0; padding: 5px 5px 5px 6px; border: 1px solid var(--line); border-left: 3px solid var(--schedule-event-color, var(--blue)); border-radius: 7px; background: var(--paper); color: var(--ink); text-align: left; }
+      .schedule-list-event time,.schedule-list-event strong { display: block; overflow-wrap: anywhere; }
+      .schedule-list-event time { color: var(--blue); font-size: 9px; font-weight: 850; white-space: nowrap; }
+      .schedule-list-event strong { margin-top: 2px; font-size: 9px; line-height: 1.3; overflow-wrap: anywhere; }
+      .schedule-list-event small { display: grid; gap: 1px; margin-top: 2px; color: var(--muted); font-size: 8px; line-height: 1.3; overflow-wrap: anywhere; }
+      .schedule-list-event small span,.schedule-filter-event small span,.schedule-week-event small span { display: block; }
+      .schedule-list-day-empty { padding: 9px 3px; color: var(--muted); font-size: 9px; text-align: center; }
+      .schedule-expand-toggle { display: flex; justify-content: center; align-items: center; gap: 7px; width: 100%; min-height: 38px; margin-top: 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--muted); font-size: 11px; font-weight: 800; }
+      .schedule-expand-toggle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s ease; }
+      .schedule-expand-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+      .schedule-filter-modal { width: min(920px, 100%); }
+      .schedule-filter-search { display: flex; gap: 8px; align-items: center; margin: 14px 0 10px; }
+      .schedule-filter-search input { flex: 1 1 auto; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--ink); }
+      .schedule-filter-add { flex: 0 0 42px; width: 42px; height: 42px; font-size: 22px; font-weight: 800; }
+      .schedule-filter-criteria { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+      .schedule-filter-criteria:empty { display: none; }
+      .schedule-filter-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 30px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 11px; }
+      .schedule-filter-chip span:first-child { overflow-wrap: anywhere; }
+      .schedule-filter-chip span:last-child { color: var(--muted); font-size: 15px; line-height: 1; }
+      .schedule-filter-status { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+      .schedule-filter-weekdays,.schedule-filter-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+      .schedule-filter-weekdays { margin-bottom: 6px; }
+      .schedule-filter-weekdays span { padding: 6px 2px; color: var(--muted); font-size: 10px; font-weight: 850; text-align: center; }
+      .schedule-filter-weekdays span:first-child { color: var(--red); }
+      .schedule-filter-weekdays span:last-child { color: #3978d6; }
+      .schedule-filter-results { display: grid; gap: 7px; max-height: min(58vh, 600px); overflow: auto; overscroll-behavior: contain; }
+      .schedule-filter-day { min-width: 0; min-height: 105px; padding: 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+      .schedule-filter-day-head { margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 10px; font-weight: 850; }
+      .schedule-filter-day-head small { display: block; margin-top: 2px; color: var(--muted); font-size: 8px; font-weight: 650; }
+      .schedule-filter-day-events { display: grid; gap: 4px; }
+      .schedule-filter-event { display: block; width: 100%; min-width: 0; padding: 5px; border: 1px solid var(--line); border-left: 3px solid var(--schedule-event-color, var(--blue)); border-radius: 7px; background: var(--paper); color: var(--ink); text-align: left; }
+      .schedule-filter-event time,.schedule-filter-event strong { display: block; overflow-wrap: anywhere; }
+      .schedule-filter-event time { color: var(--blue); font-size: 9px; font-weight: 850; }
+      .schedule-filter-event strong { margin-top: 2px; font-size: 10px; overflow-wrap: anywhere; }
+      .schedule-filter-event small { display: grid; gap: 1px; margin-top: 2px; color: var(--muted); font-size: 8px; line-height: 1.3; overflow-wrap: anywhere; }
+      @media (max-width: 600px) {
+        .schedule-head-actions { gap: 5px; }
+        .schedule-date-nav { gap: 4px; }
+        .schedule-date-nav p { min-width: 116px; font-size: 11px; }
+        .schedule-date-strip { gap: 3px; margin-bottom: 10px; }
+        .schedule-date-choice { min-height: 48px; padding: 5px 1px; border-radius: 7px; }
+        .schedule-date-choice span { font-size: 8px; }
+        .schedule-date-choice strong { font-size: 10px; }
+        .schedule-list-calendar { gap: 3px; }
+        .schedule-week-track { gap: 3px; }
+        .schedule-list-day { min-height: 125px; border-radius: 7px; }
+        .schedule-list-day-head { display: grid; justify-content: center; gap: 2px; padding: 5px 2px; font-size: 8px; text-align: center; }
+        .schedule-list-day-head strong { font-size: 9px; }
+        .schedule-list-day-events { gap: 3px; padding: 3px 2px; }
+        .schedule-list-event { padding: 4px 3px; border-left-width: 2px; border-radius: 5px; }
+        .schedule-list-event time { font-size: 7px; }
+        .schedule-list-event strong { font-size: 8px; }
+        .schedule-list-event small { display: grid; font-size: 7px; }
+        .schedule-list-day-empty { padding: 5px 1px; font-size: 7px; }
+        .schedule-filter-modal { padding: 16px; }
+        .schedule-filter-weekdays,.schedule-filter-week { gap: 3px; }
+        .schedule-filter-day { min-height: 92px; padding: 3px; border-radius: 6px; }
+        .schedule-filter-day-head { font-size: 9px; }
+        .schedule-filter-event { padding: 3px; border-left-width: 2px; border-radius: 5px; }
+        .schedule-filter-event time { font-size: 7px; }
+        .schedule-filter-event strong { font-size: 8px; }
+        .schedule-filter-event small { display: grid; font-size: 7px; }
       }
       .form-card {
         max-width: 820px;
@@ -2750,6 +2836,7 @@ html[data-theme="dark"] .event-info small { color: var(--muted); }
 html[data-theme="dark"] .empty { color: var(--muted); }
 html[data-theme="dark"] .section-head p { color: var(--muted); }
 html[data-theme="dark"] .schedule-toolbar p { color: var(--muted); }
+html[data-theme="dark"] .schedule-date-choice.active { background: #263853; border-color: #7699ed; }
 html[data-theme="dark"] .form-section { border-bottom: 1px solid var(--line); }
 html[data-theme="dark"] .form-title span { color: var(--muted); }
 html[data-theme="dark"] .field label { color: rgba(179, 189, 205, 1); }
@@ -3034,10 +3121,11 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           <div class="section-head section-head-action schedule-section-head">
             <div class="section-head-copy"><div class="eyebrow">LESSON SCHEDULE</div>
               <h1>일정보기</h1></div>
-            <button class="icon-btn schedule-view-toggle" id="scheduleViewToggle" type="button" aria-label="한 주 달력 보기로 전환" title="한 주 달력 보기로 전환" aria-pressed="false">
-              <svg id="scheduleCalendarIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9h17M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg>
-              <svg id="scheduleListIcon" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>
-            </button>
+            <div class="schedule-head-actions">
+              <button class="icon-btn schedule-filter-toggle" id="scheduleFilterOpen" type="button" aria-label="일정 필터 검색" title="일정 필터 검색">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.1v5.2l-3.6 1.8v-7z"/></svg>
+              </button>
+            </div>
           </div>
           <div class="card">
             <div class="schedule-toolbar">
@@ -3045,9 +3133,20 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                 <button class="active" type="button" data-schedule-mode="today" aria-pressed="true">오늘</button
                 ><button type="button" data-schedule-mode="week" aria-pressed="false">이번 주</button>
               </div>
-              <p id="scheduleRangeLabel"></p>
+              <div class="schedule-date-nav">
+                <button class="icon-btn schedule-date-arrow hidden" id="scheduleDatePrev" type="button" aria-label="전날 일정 보기" title="전날">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <p id="scheduleRangeLabel"></p>
+                <button class="icon-btn schedule-date-arrow hidden" id="scheduleDateNext" type="button" aria-label="다음 날 일정 보기" title="다음 날">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
             </div>
             <div class="event-list" id="scheduleList"></div>
+            <button class="schedule-expand-toggle hidden" id="scheduleExpandWeek" type="button" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>한 주 더 보기</span>
+            </button>
           </div>
         </section>
         <section class="screen" id="inputScreen">
@@ -3398,18 +3497,18 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           </nav>
 
           <article class="guide-section" id="guide-schedule">
-            <div class="guide-section-head"><div class="guide-section-title"><span class="guide-number">01</span><h2>일정보기 사용법</h2><p>오늘 · 이번 주 · 한 주 달력 확인</p></div><button class="small-btn tutorial-start-btn" type="button" data-tutorial-start="scheduleScreen">튜토리얼</button></div>
+            <div class="guide-section-head"><div class="guide-section-title"><span class="guide-number">01</span><h2>일정보기 사용법</h2><p>오늘 날짜 이동 · 이번 주 7일/14일 목록</p></div><button class="small-btn tutorial-start-btn" type="button" data-tutorial-start="scheduleScreen">튜토리얼</button></div>
             <h3>빠른 사용 순서</h3>
             <ol class="guide-steps">
-              <li>제목 옆 보기 아이콘으로 시간순 목록과 한 주 달력을 전환합니다. 목록에서는 <b>오늘</b> 또는 <b>이번 주</b>를 선택합니다.</li>
-              <li>목록이나 달력에서 레슨을 누르면 상세 정보와 회차별 관리 버튼을 엽니다.</li>
+              <li><b>오늘</b>은 좌우 화살표나 스와이프로 날짜를 하루씩 이동합니다. <b>이번 주</b>는 7일 일정 목록을 보여주며, 아래 버튼으로 한 주를 더 펼칠 수 있습니다.</li>
+              <li>일정 목록에서 레슨을 누르면 상세 정보와 회차별 관리 버튼을 엽니다.</li>
               <li>수정·취소·펑크·삭제 중 필요한 작업을 선택하고 확인 창에서 승인합니다.</li>
             </ol>
             <h3>버튼과 기능</h3>
             <dl class="guide-list">
-              <div><dt>오늘</dt><dd>오늘 날짜의 레슨만 시간순으로 봅니다.</dd></div>
-              <div><dt>이번 주</dt><dd>이번 주 일요일부터 토요일까지 일정을 봅니다.</dd></div>
-              <div><dt>보기 옵션</dt><dd>제목 옆 아이콘으로 기존 시간순 목록과 현재 주의 7일 달력 보기를 번갈아 표시합니다.</dd></div>
+              <div><dt>오늘 날짜</dt><dd>선택한 하루의 레슨만 시간순으로 봅니다. 좌우 화살표 또는 좌우 스와이프로 전날·다음 날로 이동합니다.</dd></div>
+              <div><dt>이번 주</dt><dd>일요일부터 이어지는 7일의 날짜별 일정 목록을 봅니다. 스와이프할 때마다 하루씩 이동하며, 아래 화살표로 14일까지 펼칠 수 있습니다.</dd></div>
+              <div><dt>검색 필터</dt><dd>제목 옆 필터 버튼으로 검색하면 일치하는 레슨만 날짜별로 확인합니다.</dd></div>
               <div><dt>일정 항목</dt><dd>누르면 레슨 상세 정보와 같은 묶음의 전체 회차를 확인합니다. 지난 일정도 다시 열어 관리할 수 있습니다.</dd></div>
               <div><dt>회차 수정</dt><dd>선택한 회차만 수정합니다. 전체 묶음 수정은 한 번에 모든 회차 정보를 편집합니다.</dd></div>
               <div><dt>취소·환불</dt><dd>취소할 회차와 환불액을 입력합니다. 기본 환불액은 배분된 금액을 기준으로 채워지며 수정할 수 있습니다.</dd></div>
@@ -3989,6 +4088,25 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         <button type="button" class="primary-btn" id="confirmUpdate" style="width: 100%; min-height: 46px; margin-top: 18px">확인</button>
       </div>
     </div>
+    <div class="modal-backdrop" id="scheduleFilterBackdrop">
+      <div class="modal schedule-filter-modal" role="dialog" aria-modal="true" aria-labelledby="scheduleFilterTitle">
+        <div class="modal-head">
+          <div>
+            <div class="eyebrow">LESSON FILTER</div>
+            <h2 id="scheduleFilterTitle">일정 필터 검색</h2>
+            <div class="modal-sub">검색어를 입력하거나 + 버튼으로 기준을 추가하세요. 추가한 기준 중 하나라도 일치하는 레슨을 표시합니다.</div>
+          </div>
+          <button class="close-btn" type="button" id="closeScheduleFilter" aria-label="닫기">×</button>
+        </div>
+        <div class="schedule-filter-search">
+          <input id="scheduleFilterInput" type="text" placeholder="회원명, 구분, 레슨 정보 검색" autocomplete="off" aria-label="일정 검색어">
+          <button class="icon-btn schedule-filter-add" type="button" id="addScheduleCriterion" aria-label="검색 기준 추가" title="현재 검색어를 기준으로 추가">+</button>
+        </div>
+        <div class="schedule-filter-criteria" id="scheduleFilterCriteria" aria-label="추가한 검색 기준"></div>
+        <p class="schedule-filter-status" id="scheduleFilterStatus" aria-live="polite">검색어를 입력하세요.</p>
+        <div class="schedule-filter-results" id="scheduleFilterResults"></div>
+      </div>
+    </div>
     <div class="toast" id="toast"></div>
     <script>
       (() => {
@@ -4006,6 +4124,44 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
            새 업데이트를 배포할 때 아래 목록 "맨 위"에 항목을 하나 추가하세요.
            version 값이 바뀌면 업데이트 후 첫 실행에 팝업이 한 번 뜨고, 화면 상단 버전 표시도 함께 바뀝니다. */
         const APP_UPDATES = [
+          {
+            version: "2026.12.21.05",
+            items: [
+              "일정 필터 검색창 옆의 X 버튼을 제거했어요.",
+              "이번 주 7일·14일 화면에서 스와이프한 거리만큼 여러 날짜를 연속으로 이동할 수 있어요.",
+            ],
+          },
+          {
+            version: "2026.12.21.04",
+            items: [
+              "일정 필터에서 + 버튼으로 검색 기준을 여러 개 추가하고, 일치하는 일정을 함께 확인할 수 있어요.",
+              "주간 일정과 필터 결과에 회원 구분·레슨 유형·레슨 시간을 각각 다른 줄로 표시하고, 일정이 많아도 모두 볼 수 있도록 높이가 자동으로 늘어나요.",
+              "필터 검색 결과에서 레슨을 누르면 필터 창을 닫고 상세 정보를 바로 확인할 수 있어요.",
+            ],
+          },
+          {
+            version: "2026.12.21.03",
+            items: [
+              "캘린더에서 날짜나 일정 칩을 누르면 해당 날짜만 선택되고, 아래 선택일 레슨을 눌러 상세 정보를 확인할 수 있어요.",
+              "이번 주 7일·14일 보기에서 스와이프하면 날짜 열이 컨베이어처럼 하루씩 들어오고 나가요.",
+            ],
+          },
+          {
+            version: "2026.12.21.02",
+            items: [
+              "스와이프 중에도 캘린더와 일정 화면이 손가락을 따라 움직이고, 놓으면 다음 화면으로 자연스럽게 넘어가요.",
+              "오늘 일정은 한 날짜만 표시하며 좌우 화살표로 날짜를 바꿀 수 있어요.",
+              "목록·달력 전환 버튼을 없애고, 이번 주 버튼에서 7일·14일 일정 목록을 확인할 수 있어요.",
+            ],
+          },
+          {
+            version: "2026.12.21.01",
+            items: [
+              "캘린더에서 좌우로 넘길 때 월이 방향에 맞춰 자연스럽게 전환돼요.",
+              "일정보기에서 좌우 스와이프로 날짜를 이동하고, 목록 모드에서 연속 7일 또는 14일의 일정을 볼 수 있어요.",
+              "필터 버튼으로 검색하면 일치하는 레슨만 날짜별 주간 캘린더로 확인할 수 있어요.",
+            ],
+          },
           {
             version: "2026.12.16",
             items: [
@@ -4191,7 +4347,12 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           searchIndex = 0,
           searchTerm = "",
           scheduleViewMode = "today",
-          scheduleCalendarView = false,
+          scheduleAnchorDate = new Date(),
+          scheduleExpanded = false,
+          scheduleFilterCriteria = [],
+          scheduleSwipeStart = null,
+          suppressScheduleClickUntil = 0,
+          calendarTransitionDirection = null,
           groupMode = "member",
           calendarSwipeStart = null,
           suppressCalendarClickUntil = 0,
@@ -5334,6 +5495,8 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           $("#seasonRangeLabel").textContent =
             `${START.replaceAll("-", ".")}—${END.replaceAll("-", ".")}`;
           grid.innerHTML = "";
+          const transitionDirection = calendarTransitionDirection;
+          calendarTransitionDirection = null;
           for (let i = 0; i < cellCount; i++) {
             const dayDate = new Date(y, m, i - startDay + 1),
               date = iso(dayDate),
@@ -5378,7 +5541,9 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
                 chip.title = `${x.start} ${x.name} · ${effectiveStatus(x)} · ${x.duration}`;
                 chip.addEventListener("click", (e) => {
                   e.stopPropagation();
-                  openDetail(x.id);
+                  selectedDate = date;
+                  renderCalendar();
+                  renderSelectedDay();
                 });
                 cell.appendChild(chip);
               });
@@ -5390,6 +5555,13 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
               }
             }
             grid.appendChild(cell);
+          }
+          if (transitionDirection && grid.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const fromX = transitionDirection === "next" ? "16px" : "-16px";
+            grid.animate(
+              [{ transform: `translateX(${fromX})`, opacity: 0.55 }, { transform: "translateX(0)", opacity: 1 }],
+              { duration: 230, easing: "cubic-bezier(.2,.75,.25,1)" },
+            );
           }
         }
         function eventColor(x) {
@@ -5451,93 +5623,312 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             root.appendChild(row);
           });
         }
+        function scheduleDateShift(date, amount) {
+          return new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount);
+        }
+        function beginSwipeDrag(event, root) {
+          if (event.isPrimary === false || (event.button != null && event.button > 0)) return null;
+          root.getAnimations?.().forEach((animation) => animation.cancel());
+          return { x: event.clientX, y: event.clientY, pointerId: event.pointerId, dragging: false, vertical: false, captured: false };
+        }
+        function moveSwipeDrag(event, root, state) {
+          if (!state || state.vertical) return;
+          const dx = event.clientX - state.x, dy = event.clientY - state.y;
+          if (!state.dragging && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+            state.vertical = true;
+            return;
+          }
+          if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy) * 1.05) return;
+          state.dragging = true;
+          if (!state.captured) {
+            try { root.setPointerCapture(state.pointerId); state.captured = true; } catch {}
+          }
+          root.classList.add("swipe-dragging");
+          const max = Math.max(80, root.clientWidth * 0.82), offset = Math.max(-max, Math.min(max, dx));
+          root.style.transform = `translate3d(${offset}px,0,0)`;
+          root.style.opacity = String(1 - Math.min(0.18, Math.abs(offset) / Math.max(root.clientWidth, 1) * 0.18));
+        }
+        function snapSwipeBack(root) {
+          root.classList.remove("swipe-dragging");
+          root.style.transition = "transform 160ms cubic-bezier(.2,.75,.25,1), opacity 160ms ease";
+          root.style.transform = "translate3d(0,0,0)";
+          root.style.opacity = "1";
+          setTimeout(() => {
+            root.style.removeProperty("transition");
+            root.style.removeProperty("transform");
+            root.style.removeProperty("opacity");
+          }, 180);
+        }
+        function completeSwipeTransition(root, direction, onChange) {
+          root.classList.remove("swipe-dragging");
+          root.classList.add("swipe-transitioning");
+          root.style.transition = "transform 140ms cubic-bezier(.2,.75,.25,1), opacity 140ms ease";
+          root.style.transform = `translate3d(${-direction * Math.max(root.clientWidth, 80)}px,0,0)`;
+          root.style.opacity = ".72";
+          setTimeout(() => {
+            root.style.transition = "none";
+            root.style.transform = `translate3d(${direction * 24}px,0,0)`;
+            root.style.opacity = ".62";
+            onChange();
+            void root.offsetWidth;
+            root.classList.remove("swipe-transitioning");
+            root.style.transition = "transform 190ms cubic-bezier(.2,.75,.25,1), opacity 190ms ease";
+            root.style.transform = "translate3d(0,0,0)";
+            root.style.opacity = "1";
+            setTimeout(() => {
+              root.style.removeProperty("transition");
+              root.style.removeProperty("transform");
+              root.style.removeProperty("opacity");
+            }, 215);
+          }, 145);
+        }
+        function scheduleEventMarkup(x, className = "schedule-list-event") {
+          const [color] = eventColor(x),
+            timeMarkup = className === "schedule-week-event"
+              ? `<span class="schedule-week-event-time">${escapeHtml(x.start || "시간 미입력")}</span>`
+              : `<time>${escapeHtml(x.start || "시간 미입력")}</time>`;
+          return `<button type="button" class="${className}" data-schedule-event-id="${escapeAttr(x.id)}" style="--schedule-event-color:${color}">${timeMarkup}<strong>${escapeHtml(x.name || "회원명 미입력")} ${statusBadge(x)}</strong><small><span>${escapeHtml(categoryDisplay(x))}</span><span>${escapeHtml(x.lessonType || "레슨 유형 미입력")}</span><span>${escapeHtml(x.duration || "레슨 시간 미입력")}</span></small></button>`;
+        }
+        function attachScheduleEventClicks(root) {
+          root.querySelectorAll("[data-schedule-event-id]").forEach((button) => {
+            button.addEventListener("click", () => {
+              if (button.closest("#scheduleFilterResults")) $("#scheduleFilterBackdrop").classList.remove("open");
+              openDetail(button.dataset.scheduleEventId);
+            });
+          });
+        }
         function renderScheduleWeekCalendar(root, range) {
-          const today = new Date(),
-            todayKey = iso(today),
-            sunday = new Date(
-              today.getFullYear(),
-              today.getMonth(),
-              today.getDate() - today.getDay(),
-            ),
-            dates = Array.from(
-              { length: 7 },
-              (_, i) => new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i),
-            ),
+          const dates = Array.from({ length: 7 }, (_, i) => scheduleDateShift(scheduleAnchorDate, i)),
             start = iso(dates[0]),
             end = iso(dates[6]),
-            rows = lessons
-              .filter((x) => !x.undated && x.date >= start && x.date <= end)
+            todayKey = iso(new Date()),
+            rows = lessons.filter((x) => !x.undated && x.date >= start && x.date <= end)
               .sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || ""))),
             weekdayNames = ["일", "월", "화", "수", "목", "금", "토"];
           range.textContent = `${fmtDate(start, false)}~${fmtDate(end, false)} · 한 주`;
+          root.classList.remove("schedule-list-calendar");
           root.classList.add("schedule-week-calendar");
           root.innerHTML = dates.map((date) => {
             const key = iso(date),
               dayRows = rows.filter((x) => x.date === key),
               eventMarkup = dayRows.length
-                ? dayRows.map((x) => {
-                    const [color] = eventColor(x);
-                    return `<button type="button" class="schedule-week-event" data-schedule-event-id="${escapeAttr(x.id)}" style="--schedule-event-color:${color}"><span class="schedule-week-event-time">${escapeHtml(x.start || "시간 미입력")}</span><strong>${escapeHtml(x.name || "회원명 미입력")} ${statusBadge(x)}</strong><small>${escapeHtml(categoryDisplay(x))} · ${escapeHtml(x.lessonType || "레슨 유형 미입력")} · ${escapeHtml(x.duration || "레슨 시간 미입력")}</small></button>`;
-                  }).join("")
+                ? dayRows.map((x) => scheduleEventMarkup(x, "schedule-week-event")).join("")
                 : '<div class="schedule-week-empty">일정 없음</div>';
             return `<section class="schedule-week-day${key === todayKey ? " today" : ""}"><header class="schedule-week-day-head"><span>${weekdayNames[date.getDay()]}요일</span><strong>${date.getDate()}</strong><small>${date.getMonth() + 1}/${date.getDate()}</small></header><div class="schedule-week-events">${eventMarkup}</div></section>`;
           }).join("");
-          root.querySelectorAll("[data-schedule-event-id]").forEach((button) => {
-            button.addEventListener("click", () => openDetail(button.dataset.scheduleEventId));
+          attachScheduleEventClicks(root);
+        }
+        function scheduleListDayMarkup(date, todayKey, rows, weekdays) {
+          const key = iso(date),
+            dayRows = rows.filter((x) => x.date === key),
+            eventMarkup = dayRows.length
+              ? dayRows.map((x) => scheduleEventMarkup(x)).join("")
+              : '<div class="schedule-list-day-empty">일정 없음</div>';
+          return `<section class="schedule-list-day${key === todayKey ? " today" : ""}"><header class="schedule-list-day-head"><span>${weekdays[date.getDay()]}</span><strong>${date.getMonth() + 1}/${date.getDate()}</strong></header><div class="schedule-list-day-events">${eventMarkup}</div></section>`;
+        }
+        function renderScheduleListCalendar(root, range) {
+          const count = scheduleExpanded ? 14 : 7,
+            dates = Array.from({ length: count }, (_, i) => scheduleDateShift(scheduleAnchorDate, i)),
+            start = iso(dates[0]),
+            end = iso(dates[dates.length - 1]),
+            todayKey = iso(new Date()),
+            rows = lessons.filter((x) => !x.undated && x.date >= start && x.date <= end)
+              .sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || ""))),
+            weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+          range.textContent = `${fmtDate(start, false)}~${fmtDate(end, false)} · ${count}일`;
+          root.classList.remove("schedule-week-calendar");
+          root.classList.add("schedule-list-calendar");
+          root.classList.remove("schedule-conveyor-active");
+          root.style.removeProperty("transform");
+          root.style.removeProperty("opacity");
+          root.innerHTML = Array.from({ length: count / 7 }, (_, rowIndex) => {
+            const rowDates = dates.slice(rowIndex * 7, rowIndex * 7 + 7);
+            return `<div class="schedule-week-row" data-row-start="${iso(rowDates[0])}"><div class="schedule-week-track">${rowDates.map((date) => scheduleListDayMarkup(date, todayKey, rows, weekdays)).join("")}</div></div>`;
+          }).join("");
+          attachScheduleEventClicks(root);
+        }
+        function clearScheduleConveyor(root) {
+          root.querySelectorAll(".schedule-week-track").forEach((track) => {
+            track.querySelectorAll("[data-conveyor-incoming]").forEach((node) => node.remove());
+            track.classList.remove("conveyor-track");
+            ["width", "grid-template-columns", "transform", "transition"].forEach((name) => track.style.removeProperty(name));
           });
+          root.classList.remove("schedule-conveyor-active");
+        }
+        function prepareScheduleConveyor(root, direction) {
+          clearScheduleConveyor(root);
+          const todayKey = iso(new Date()),
+            weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+          root.querySelectorAll(".schedule-week-row").forEach((row) => {
+            const track = row.querySelector(".schedule-week-track"),
+              firstDate = parseDate(row.dataset.rowStart),
+              incomingNodes = Array.from({ length: 7 }, (_, index) => {
+                const offset = direction > 0 ? 7 + index : index - 7,
+                  incomingDate = scheduleDateShift(firstDate, offset),
+                  incomingKey = iso(incomingDate),
+                  incomingRows = lessons.filter((x) => !x.undated && x.date === incomingKey)
+                    .sort((a, b) => (a.start || "").localeCompare(b.start || "")),
+                  wrapper = document.createElement("div");
+                wrapper.innerHTML = scheduleListDayMarkup(incomingDate, todayKey, incomingRows, weekdays);
+                const incoming = wrapper.firstElementChild;
+                incoming.dataset.conveyorIncoming = "true";
+                return incoming;
+              });
+            if (direction > 0) track.append(...incomingNodes);
+            else track.prepend(...incomingNodes);
+            track.classList.add("conveyor-track");
+            track.style.transition = "none";
+            track.style.width = "200%";
+            track.style.gridTemplateColumns = "repeat(14, minmax(0, 1fr))";
+            track.style.transform = direction > 0
+              ? "translate3d(0,0,0)"
+              : `translate3d(${-row.clientWidth}px,0,0)`;
+          });
+          root.classList.add("schedule-conveyor-active");
+          attachScheduleEventClicks(root);
+        }
+        function moveScheduleConveyor(event, root, state) {
+          if (!state || state.vertical) return;
+          const dx = event.clientX - state.x, dy = event.clientY - state.y;
+          if (!state.dragging && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+            state.vertical = true;
+            return;
+          }
+          if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy) * 1.05) return;
+          const direction = dx < 0 ? 1 : -1;
+          if (!state.dragging || state.direction !== direction) {
+            prepareScheduleConveyor(root, direction);
+            state.direction = direction;
+          }
+          state.dragging = true;
+          state.conveyor = true;
+          if (!state.captured) {
+            try { root.setPointerCapture(state.pointerId); state.captured = true; } catch {}
+          }
+          root.querySelectorAll(".schedule-week-track.conveyor-track").forEach((track) => {
+            const row = track.closest(".schedule-week-row"), maxOffset = row.clientWidth,
+              delta = Math.max(-maxOffset, Math.min(maxOffset, dx)),
+              base = direction > 0 ? 0 : -maxOffset;
+            track.style.transition = "none";
+            track.style.transform = `translate3d(${base + delta}px,0,0)`;
+          });
+        }
+        function settleScheduleConveyor(root, direction, commit, steps = 1) {
+          const tracks = [...root.querySelectorAll(".schedule-week-track.conveyor-track")];
+          if (!tracks.length) return;
+          steps = Math.max(1, Math.min(7, Math.round(Number(steps) || 1)));
+          const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          tracks.forEach((track) => {
+            const row = track.closest(".schedule-week-row"), cellWidth = row.clientWidth / 7,
+              base = -row.clientWidth,
+              target = commit
+                ? (direction > 0 ? -cellWidth * steps : base + cellWidth * steps)
+                : (direction > 0 ? 0 : base);
+            track.style.transition = reducedMotion ? "none" : "transform 150ms cubic-bezier(.2,.75,.25,1)";
+            track.style.transform = `translate3d(${target}px,0,0)`;
+          });
+          const delay = reducedMotion ? 0 : 165;
+          setTimeout(() => {
+            if (commit) {
+              scheduleAnchorDate = scheduleDateShift(scheduleAnchorDate, direction * steps);
+              renderScheduleView();
+            } else {
+              clearScheduleConveyor(root);
+            }
+          }, delay);
+        }
+        function renderScheduleTodayList(root, range) {
+          const selectedKey = iso(scheduleAnchorDate),
+            dayRows = lessons.filter((x) => !x.undated && x.date === selectedKey)
+              .sort((a, b) => (a.start || "").localeCompare(b.start || ""));
+          range.textContent = fmtDate(selectedKey);
+          root.classList.remove("schedule-week-calendar", "schedule-list-calendar");
+          renderScheduleRows(root, dayRows, false);
+        }
+        function renderScheduleFilterCriteria() {
+          const root = $("#scheduleFilterCriteria");
+          root.innerHTML = scheduleFilterCriteria.map((criterion, index) =>
+            `<button type="button" class="schedule-filter-chip" data-criterion-index="${index}" aria-label="검색 기준 ${escapeAttr(criterion)} 삭제"><span>${escapeHtml(criterion)}</span><span aria-hidden="true">×</span></button>`,
+          ).join("");
+          root.querySelectorAll("[data-criterion-index]").forEach((button) => {
+            button.addEventListener("click", () => {
+              scheduleFilterCriteria.splice(Number(button.dataset.criterionIndex), 1);
+              renderScheduleFilterCriteria();
+              renderScheduleFilterResults($("#scheduleFilterInput").value);
+            });
+          });
+        }
+        function addScheduleFilterCriterion() {
+          const input = $("#scheduleFilterInput"),
+            value = String(input.value || "").trim();
+          if (!value) {
+            input.focus();
+            return;
+          }
+          if (!scheduleFilterCriteria.some((criterion) => norm(criterion) === norm(value))) {
+            scheduleFilterCriteria.push(value);
+          }
+          input.value = "";
+          renderScheduleFilterCriteria();
+          renderScheduleFilterResults("");
+          input.focus();
+        }
+        function renderScheduleFilterResults(query) {
+          const root = $("#scheduleFilterResults"),
+            status = $("#scheduleFilterStatus"),
+            typedTerm = String(query || "").trim(),
+            terms = [...scheduleFilterCriteria, ...(typedTerm ? [typedTerm] : [])]
+              .map((value) => norm(value)).filter(Boolean);
+          root.innerHTML = "";
+          if (!terms.length) {
+            status.textContent = "검색어를 입력하거나 + 버튼으로 기준을 추가하세요.";
+            return;
+          }
+          const matches = lessons.filter((x) => !x.undated && terms.some((term) => norm(JSON.stringify(x)).includes(term)))
+            .sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
+          status.textContent = matches.length
+            ? `${terms.length}개 기준 · ${matches.length.toLocaleString("ko-KR")}개 레슨 · 기준 중 하나라도 일치하는 일정 표시`
+            : "일치하는 레슨이 없습니다.";
+          if (!matches.length) return;
+          const first = parseDate(matches[0].date), last = parseDate(matches[matches.length - 1].date),
+            start = new Date(first.getFullYear(), first.getMonth(), first.getDate() - first.getDay()),
+            end = new Date(last.getFullYear(), last.getMonth(), last.getDate() + (6 - last.getDay())),
+            allDates = [];
+          for (let day = new Date(start); day <= end; day = scheduleDateShift(day, 1)) allDates.push(new Date(day));
+          const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+          root.innerHTML = `<div class="schedule-filter-weekdays">${weekdays.map((day) => `<span>${day}</span>`).join("")}</div>` +
+            Array.from({ length: Math.ceil(allDates.length / 7) }, (_, weekIndex) => {
+              const weekDates = allDates.slice(weekIndex * 7, weekIndex * 7 + 7);
+              return `<div class="schedule-filter-week">${weekDates.map((date) => {
+                const key = iso(date), dayRows = matches.filter((x) => x.date === key);
+                return `<section class="schedule-filter-day${dayRows.length ? " has-results" : ""}">${dayRows.length ? `<header class="schedule-filter-day-head">${date.getMonth() + 1}/${date.getDate()} (${weekdays[date.getDay()]})<small>${dayRows.length}개 일치</small></header><div class="schedule-filter-day-events">${dayRows.map((x) => scheduleEventMarkup(x, "schedule-filter-event")).join("")}</div>` : ""}</section>`;
+              }).join("")}</div>`;
+            }).join("");
+          attachScheduleEventClicks(root);
         }
         function renderScheduleView() {
           const root = $("#scheduleList"),
             range = $("#scheduleRangeLabel");
           if (!root || !range) return;
-          const viewButton = $("#scheduleViewToggle"),
-            label = scheduleCalendarView ? "목록 보기로 전환" : "한 주 달력 보기로 전환";
-          viewButton.setAttribute("aria-label", label);
-          viewButton.title = label;
-          viewButton.setAttribute("aria-pressed", String(scheduleCalendarView));
-          $("#scheduleCalendarIcon").classList.toggle("hidden", scheduleCalendarView);
-          $("#scheduleListIcon").classList.toggle("hidden", !scheduleCalendarView);
           $$("#scheduleModeToggle button").forEach((button) => {
             const active = button.dataset.scheduleMode === scheduleViewMode;
             button.classList.toggle("active", active);
             button.setAttribute("aria-pressed", String(active));
           });
-          if (scheduleCalendarView) {
-            renderScheduleWeekCalendar(root, range);
+          const expandButton = $("#scheduleExpandWeek"),
+            todayMode = scheduleViewMode === "today";
+          $("#scheduleDatePrev").classList.toggle("hidden", !todayMode);
+          $("#scheduleDateNext").classList.toggle("hidden", !todayMode);
+          expandButton.classList.toggle("hidden", todayMode);
+          if (todayMode) {
+            scheduleExpanded = false;
+            renderScheduleTodayList(root, range);
             return;
           }
-          root.classList.remove("schedule-week-calendar");
-          if (scheduleViewMode === "week") {
-            const now = new Date(),
-              sunday = new Date(
-                now.getFullYear(),
-                now.getMonth(),
-                now.getDate() - now.getDay(),
-              ),
-              saturday = new Date(
-                sunday.getFullYear(),
-                sunday.getMonth(),
-                sunday.getDate() + 6,
-              ),
-              start = iso(sunday),
-              end = iso(saturday),
-              rows = lessons
-                .filter((x) => !x.undated && x.date >= start && x.date <= end)
-                .sort((a, b) =>
-                  (a.date + (a.start || "")).localeCompare(
-                    b.date + (b.start || ""),
-                  ),
-                );
-            range.textContent = `${fmtDate(start, false)}~${fmtDate(end, false)} · 일요일~토요일`;
-            renderScheduleRows(root, rows, true);
-            return;
-          }
-          const today = iso(new Date()),
-            rows = lessons
-              .filter((x) => !x.undated && x.date === today)
-              .sort((a, b) => (a.start || "").localeCompare(b.start || ""));
-          range.textContent = fmtDate(today);
-          renderScheduleRows(root, rows, false);
+          expandButton.setAttribute("aria-expanded", String(scheduleExpanded));
+          expandButton.querySelector("span").textContent = scheduleExpanded ? "한 주 접기" : "한 주 더 보기";
+          expandButton.setAttribute("aria-label", scheduleExpanded ? "한 주 접기" : "한 주 더 보기");
+          renderScheduleListCalendar(root, range);
         }
         function latestMemberPhone(name) {
           const matches = lessons.filter(
@@ -7358,8 +7749,8 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
           scheduleScreen: {
             title: "일정보기",
             steps: [
-              ["보기 옵션", "제목 옆 아이콘으로 목록과 한 주 달력을 전환합니다. 목록 보기에서는 오늘 또는 이번 주 범위를 선택합니다.", "#scheduleViewToggle"],
-              ["시간순 목록 또는 한 주 달력", "원하는 보기에서 레슨 항목을 눌러 상세 정보를 엽니다.", "#scheduleList .event-row, #scheduleList .schedule-week-day, #scheduleList .empty, #scheduleList"],
+              ["오늘·이번 주 이동", "오늘은 좌우 화살표나 스와이프로 하루씩 이동하고, 이번 주는 7일 일정 목록을 보여줍니다. 아래 화살표로 한 주를 더 펼칠 수 있습니다.", "#scheduleModeToggle"],
+              ["날짜별 일정 목록", "오늘 일정 또는 이번 주의 날짜별 레슨을 눌러 상세 정보를 엽니다.", "#scheduleList .event-row, #scheduleList .schedule-list-day, #scheduleList .empty, #scheduleList"],
               ["회차별 관리", "묶음 안에서 회차 하나씩 수정·취소·환불·펑크·삭제할 수 있습니다.", "#scheduleList .event-row, #scheduleList .empty, #scheduleList"],
               ["전체 묶음 관리", "상세 화면의 묶음 수정·삭제는 함께 등록한 모든 회차에 적용됩니다. 확인 창에서 범위를 확인하세요.", "#scheduleList .event-row, #scheduleList .empty, #scheduleList"],
               ["완료 일정", "날짜가 지나면 자동 완료됩니다. 완료 일정도 다시 열어 수정·취소·펑크·삭제할 수 있습니다.", "#scheduleRangeLabel"],
@@ -8386,6 +8777,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         // Calendar navigation and actions
         $("#prevMonth").addEventListener("click", () => {
           if ($("#prevMonth").disabled) return;
+          calendarTransitionDirection = "prev";
           viewDate = new Date(
             viewDate.getFullYear(),
             viewDate.getMonth() - 1,
@@ -8395,6 +8787,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         });
         $("#nextMonth").addEventListener("click", () => {
           if ($("#nextMonth").disabled) return;
+          calendarTransitionDirection = "next";
           viewDate = new Date(
             viewDate.getFullYear(),
             viewDate.getMonth() + 1,
@@ -8404,22 +8797,30 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         });
         const calendarGrid = $("#calendarGrid");
         calendarGrid.addEventListener("pointerdown", (e) => {
-          if (e.isPrimary === false || (e.button != null && e.button > 0))
-            return;
-          calendarSwipeStart = { x: e.clientX, y: e.clientY };
+          calendarSwipeStart = beginSwipeDrag(e, calendarGrid);
         });
+        calendarGrid.addEventListener("pointermove", (e) => moveSwipeDrag(e, calendarGrid, calendarSwipeStart));
         calendarGrid.addEventListener("pointerup", (e) => {
           if (!calendarSwipeStart) return;
-          const dx = e.clientX - calendarSwipeStart.x,
-            dy = e.clientY - calendarSwipeStart.y;
+          const state = calendarSwipeStart,
+            dx = e.clientX - state.x;
           calendarSwipeStart = null;
-          if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-          const button = dx < 0 ? $("#nextMonth") : $("#prevMonth");
-          if (button.disabled) return;
-          suppressCalendarClickUntil = Date.now() + 450;
-          button.click();
+          if (!state.dragging) return;
+          suppressCalendarClickUntil = Date.now() + 500;
+          const direction = dx < 0 ? 1 : -1,
+            button = direction > 0 ? $("#nextMonth") : $("#prevMonth");
+          if (Math.abs(dx) < 48 || button.disabled) {
+            snapSwipeBack(calendarGrid);
+            return;
+          }
+          completeSwipeTransition(calendarGrid, direction, () => {
+            calendarTransitionDirection = null;
+            viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + direction, 1);
+            renderCalendar();
+          });
         });
         calendarGrid.addEventListener("pointercancel", () => {
+          if (calendarSwipeStart?.dragging) snapSwipeBack(calendarGrid);
           calendarSwipeStart = null;
         });
         calendarGrid.addEventListener(
@@ -8478,17 +8879,103 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         $("#tutorialBackdrop").addEventListener("click", (event) => {
           if (event.target === $("#tutorialBackdrop")) closeTutorial();
         });
-        $("#scheduleViewToggle").addEventListener("click", () => {
-          scheduleCalendarView = !scheduleCalendarView;
-          renderScheduleView();
-        });
         $$("#scheduleModeToggle button").forEach((button) =>
           button.addEventListener("click", () => {
             scheduleViewMode = button.dataset.scheduleMode;
-            scheduleCalendarView = false;
+            const today = new Date();
+            scheduleAnchorDate = scheduleViewMode === "week"
+              ? new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay())
+              : new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            scheduleExpanded = false;
             renderScheduleView();
           }),
         );
+        $("#scheduleDatePrev").addEventListener("click", () => {
+          scheduleAnchorDate = scheduleDateShift(scheduleAnchorDate, -1);
+          renderScheduleView();
+        });
+        $("#scheduleDateNext").addEventListener("click", () => {
+          scheduleAnchorDate = scheduleDateShift(scheduleAnchorDate, 1);
+          renderScheduleView();
+        });
+        $("#scheduleExpandWeek").addEventListener("click", () => {
+          scheduleExpanded = !scheduleExpanded;
+          renderScheduleView();
+        });
+        const scheduleListRoot = $("#scheduleList");
+        scheduleListRoot.addEventListener("pointerdown", (event) => {
+          scheduleSwipeStart = beginSwipeDrag(event, scheduleListRoot);
+        });
+        scheduleListRoot.addEventListener("pointermove", (event) => {
+          if (scheduleViewMode === "week" && scheduleListRoot.classList.contains("schedule-list-calendar")) {
+            moveScheduleConveyor(event, scheduleListRoot, scheduleSwipeStart);
+          } else {
+            moveSwipeDrag(event, scheduleListRoot, scheduleSwipeStart);
+          }
+        });
+        scheduleListRoot.addEventListener("pointerup", (event) => {
+          if (!scheduleSwipeStart) return;
+          const state = scheduleSwipeStart,
+            dx = event.clientX - state.x;
+          scheduleSwipeStart = null;
+          if (!state.dragging) return;
+          suppressScheduleClickUntil = Date.now() + 500;
+          if (state.conveyor) {
+            const row = scheduleListRoot.querySelector(".schedule-week-row"),
+              cellWidth = row ? row.clientWidth / 7 : scheduleListRoot.clientWidth / 7,
+              steps = Math.min(7, Math.max(1, Math.round(Math.abs(dx) / Math.max(cellWidth, 1)))),
+              swipeThreshold = Math.max(16, Math.min(45, cellWidth * 0.3));
+            settleScheduleConveyor(scheduleListRoot, state.direction, Math.abs(dx) >= swipeThreshold, steps);
+            return;
+          }
+          if (Math.abs(dx) < 45) {
+            snapSwipeBack(scheduleListRoot);
+            return;
+          }
+          const direction = dx < 0 ? 1 : -1;
+          completeSwipeTransition(scheduleListRoot, direction, () => {
+            scheduleAnchorDate = scheduleDateShift(scheduleAnchorDate, direction);
+            renderScheduleView();
+          });
+        });
+        scheduleListRoot.addEventListener("pointercancel", () => {
+          if (scheduleSwipeStart?.conveyor) settleScheduleConveyor(scheduleListRoot, scheduleSwipeStart.direction, false);
+          else if (scheduleSwipeStart?.dragging) snapSwipeBack(scheduleListRoot);
+          scheduleSwipeStart = null;
+        });
+        scheduleListRoot.addEventListener("click", (event) => {
+          if (Date.now() < suppressScheduleClickUntil) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+        }, true);
+        const scheduleFilterBackdrop = $("#scheduleFilterBackdrop"),
+          scheduleFilterInput = $("#scheduleFilterInput");
+        $("#scheduleFilterOpen").addEventListener("click", () => {
+          scheduleFilterBackdrop.classList.add("open");
+          scheduleFilterInput.value = "";
+          scheduleFilterCriteria = [];
+          renderScheduleFilterCriteria();
+          renderScheduleFilterResults("");
+          setTimeout(() => scheduleFilterInput.focus(), 40);
+        });
+        $("#addScheduleCriterion").addEventListener("click", addScheduleFilterCriterion);
+        $("#closeScheduleFilter").addEventListener("click", () => scheduleFilterBackdrop.classList.remove("open"));
+        scheduleFilterBackdrop.addEventListener("click", (event) => {
+          if (event.target === scheduleFilterBackdrop) scheduleFilterBackdrop.classList.remove("open");
+        });
+        scheduleFilterInput.addEventListener("input", () => renderScheduleFilterResults(scheduleFilterInput.value));
+        scheduleFilterInput.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            addScheduleFilterCriterion();
+            return;
+          }
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            scheduleFilterBackdrop.classList.remove("open");
+          }
+        });
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState !== "visible") return;
           renderAll();
