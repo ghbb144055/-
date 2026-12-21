@@ -4195,6 +4195,12 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
            version 값이 바뀌면 업데이트 후 첫 실행에 팝업이 한 번 뜨고, 화면 상단 버전 표시도 함께 바뀝니다. */
         const APP_UPDATES = [
           {
+            version: "2026.12.21.07",
+            items: [
+              "모바일 기기의 뒤로가기를 누르면 앱이 닫히지 않고 Esc 키처럼 현재 열린 창이나 메뉴를 닫도록 바꿨어요.",
+            ],
+          },
+          {
             version: "2026.12.21.06",
             items: [
               "모바일에서 작은 글씨를 키우고 입력창·일정·보조 정보의 가독성과 대비를 개선했어요.",
@@ -9458,7 +9464,7 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
         $$('input[name="importMode"]').forEach((r) =>
           r.addEventListener("change", renderImportPreview),
         );
-        document.addEventListener("keydown", (e) => {
+        const handleAppEscape = (e) => {
           if (e.key !== "Escape") return;
           if ($("#tutorialBackdrop").classList.contains("open")) return closeTutorial();
           const open = $$(".modal-backdrop.open").sort(
@@ -9467,6 +9473,29 @@ if (!a.date || !a.start || !b.date || !b.start) return false;
               (parseInt(getComputedStyle(a).zIndex) || 0),
           )[0];
           if (open) open.querySelector(".close-btn")?.click();
+        };
+        document.addEventListener("keydown", handleAppEscape);
+        const mobileBackTrapKey = "__skiLessonCalendarBackTrap";
+        const restoreMobileBackTrap = () => {
+          try {
+            const state = history.state && typeof history.state === "object"
+              ? { ...history.state }
+              : {};
+            state[mobileBackTrapKey] = true;
+            history.pushState(state, "");
+          } catch {}
+        };
+        restoreMobileBackTrap();
+        window.addEventListener("popstate", () => {
+          const target = document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : document.body;
+          target.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "Escape",
+            bubbles: true,
+            cancelable: true,
+          }));
+          restoreMobileBackTrap();
         });
         removeOldDefaultCategories();
         initQuote();
