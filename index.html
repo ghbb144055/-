@@ -4194,6 +4194,12 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
            version 값이 바뀌면 업데이트 후 첫 실행에 팝업이 한 번 뜨고, 화면 상단 버전 표시도 함께 바뀝니다. */
         const APP_UPDATES = [
           {
+            version: "2026.12.24.02",
+            items: [
+              "레슨시간 목록은 숫자형 시간을 먼저 시간순으로 표시하고, 이름이 붙은 시간 옵션을 그다음에 보여줘요.",
+            ],
+          },
+          {
             version: "2026.12.24.01",
             items: [
               "조건 저장에서 1~4시간 버튼을 눌러도 시간 입력칸이 키보드를 띄우지 않아요.",
@@ -4867,13 +4873,27 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
         function durationDisplay(value) {
           return value === "마스터케어" ? "6시간" : value;
         }
+        function sortDurations(values) {
+          const isPlainNumericDuration = (value) => /^\d+(?:\.\d+)?\s*시간?$/.test(String(value || "").trim());
+          return [...values].sort((a, b) => {
+            const aValue = String(a || "").trim(),
+              bValue = String(b || "").trim(),
+              aPlain = isPlainNumericDuration(aValue),
+              bPlain = isPlainNumericDuration(bValue),
+              aHours = durationHours(aValue),
+              bHours = durationHours(bValue);
+            if (aPlain !== bPlain) return aPlain ? -1 : 1;
+            if (aHours !== bHours) return aHours - bHours;
+            return aValue.localeCompare(bValue, "ko", { numeric: true });
+          });
+        }
         function availableDurations(extra = []) {
-          return [...new Set([
+          return sortDurations([...new Set([
             ...hoursList,
             ...presets.map((x) => x.duration),
             ...lessons.map((x) => x.duration),
             ...extra,
-          ].map((x) => String(x || "").trim()).filter(Boolean))];
+          ].map((x) => String(x || "").trim()).filter(Boolean))]);
         }
         function renderDurationOptions(extra = []) {
           const select = $("#defaultDuration");
@@ -4903,7 +4923,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
           const instructorNames = [...new Set(lessons.map((x) => String(x.instructor || "").trim()).filter(Boolean))];
           $("#instructorList").innerHTML = instructorNames.map((x) => `<option value="${escapeAttr(x)}"></option>`).join("");
           const durationList = $("#durationOptionList"),
-            durationValues = [...new Set([...hoursList, ...presets.map((x) => x.duration)].map((x) => String(x || "").trim()).filter(Boolean))];
+            durationValues = sortDurations([...new Set([...hoursList, ...presets.map((x) => x.duration)].map((x) => String(x || "").trim()).filter(Boolean))]);
           if (durationList) durationList.innerHTML = durationValues.map((x) => `<option value="${escapeAttr(x)}"></option>`).join("");
           renderDurationOptions();
         }
@@ -5188,7 +5208,7 @@ html[data-theme="dark"] .event-chip { background: color-mix(in srgb, var(--event
             hoursList.forEach((duration) => durations.add(duration));
           fillSelect(
             $("#qDuration"),
-            [...durations].sort((a, b) => durationHours(a) - durationHours(b)),
+            sortDurations(durations),
             durationDisplay,
           );
           const q = currentQuote();
